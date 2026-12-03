@@ -12,7 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = ROOT.name
 SKIP_DIRS = {".git", "dist", "__pycache__"}
-SKIP_FILES = {".DS_Store"}
+SKIP_FILES = {".DS_Store", ".gitignore", "README.md", "LICENSE"}
+IMAGE_BASE = "https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/"
+IMAGE_REF = re.compile(r"\((?:\.\./|\./)*assets/images/([^)\s]+)\)")
+OPEN_REQUIRED = ("display_name", "display_name_en", "description_zh",
+                 "description_en", "version", "author")
+OPEN_ONLY = {"name", "display_name", "display_name_en", "description",
+             "description_zh", "description_en", "version", "author",
+             "examples_zh", "examples_en", "allowed-tools", "license", "metadata"}
 
 
 def fail(msg):
@@ -26,7 +33,12 @@ def check_frontmatter():
     if not m:
         fail("SKILL.md 缺少 YAML frontmatter")
     fm = m.group(1)
-    for key in ("name", "description"):
+    keys = [l.split(":")[0].strip() for l in fm.splitlines()
+            if l and not l.startswith((" ", "-"))]
+    unknown = [k for k in keys if k not in OPEN_ONLY]
+    if unknown:
+        fail(f"frontmatter 含开放平台不认识的字段：{unknown}")
+    for key in ("name", "description") + OPEN_REQUIRED:
         if not re.search(rf"^{key}:\s*\S", fm, re.M):
             fail(f"frontmatter 缺少 {key}")
     name = re.search(r"^name:\s*(\S+)", fm, re.M).group(1)
@@ -36,6 +48,11 @@ def check_frontmatter():
     if len(desc) < 40:
         fail("description 太短，写清用途和触发场景")
     return text
+
+
+def to_remote_images(text):
+    """把 ../assets/images/x.png 换成公网地址：平台禁止打包二进制文件。"""
+    return IMAGE_REF.sub(lambda m: f"({IMAGE_BASE}{m.group(1)})", text)
 
 
 def check_images(skill_text):
@@ -103,14 +120,21 @@ def main():
             if not p.is_file():
                 continue
             rel = p.relative_to(ROOT)
+            posix = rel.as_posix()
             if any(part in SKIP_DIRS for part in rel.parts) or p.name in SKIP_FILES:
                 continue
-            z.write(p, f"{NAME}/{rel.as_posix()}")
+            if posix.startswith("assets/images/"):
+                continue
+            if p.suffix == ".md":
+                z.writestr(f"{NAME}/{posix}", to_remote_images(p.read_text(encoding="utf-8")))
+            else:
+                z.write(p, f"{NAME}/{posix}")
             count += 1
 
     size = out.stat().st_size / 1024
     print(f"✓ frontmatter 正常")
     print(f"✓ {n_flow} 个流程、{n_step} 个步骤，{n_img} 处图片引用全部存在")
+    print(f"✓ 图片 {n_img} 处改写为公网链接，assets/images/ 不入包")
     print(f"✓ 打包 {count} 个文件 → {out}（{size:.0f} KB）")
 
 

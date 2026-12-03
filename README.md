@@ -4,15 +4,17 @@
 
 面向非开发者设计：智能体负责所有命令和文件改动，用户只做必须由人在网页或客户端点的部分。
 
-## 能做的六件事
+## 能做的八件事
 
 | 用户想干什么 | 入口 | 内容 |
 |---|---|---|
 | 从零部署一份 | `flows/first-deploy.md` | 16 步：注册小程序、支付宝云、COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布 |
 | 改成本校的猫谱 | `flows/customize.md` | 换名字文案、主题色、图标、校区、第一只猫、徽章 |
+| 出预览码 / 上传开发版 | `flows/preview-upload.md` | 上传密钥与 IP 白名单、`miniprogram-ci` 出码与上传、去后台提审 |
 | 发布上线 | `flows/publish.md` | 版本号、关功能、上传、隐私协议、服务类目、提交审核、被拒对策 |
 | 配置消息模板 | `flows/message-templates.md` | 四个订阅消息模板的选用、字段核对、小程序端填写 |
 | 版本更新 | `flows/update.md` | 备份、取正式版、保留配置、补新增项、重新部署、验证发版 |
+| 腾讯云 COS 存文件 | `flows/cos-storage.md` | 密钥与建桶、传系统图片、OSS 环境变量、改图片地址、域名白名单、换桶、照片 403 排查、资源包 |
 | 部署出问题 | `references/troubleshooting.md` | 按阶段定位的报错手册 |
 
 ## 安装
@@ -25,7 +27,7 @@
 
 > 开始部署猫谱
 
-也可以直接说「改造猫谱」「猫谱发布上线」「配置消息模板」「更新猫谱代码」，会跳到对应流程。
+也可以直接说「改造猫谱」「出个预览码」「上传小程序代码」「猫谱发布上线」「配置消息模板」「更新猫谱代码」，会跳到对应流程。
 
 ## 首次部署的 16 步
 
@@ -58,17 +60,20 @@ mp-deploy-skill/
 ├── flows/                # 任务型流程，一个场景一个文件
 │   ├── first-deploy.md   # 首次部署（含 16 步索引）
 │   ├── customize.md      # 改造成本校猫谱
+│   ├── preview-upload.md # 预览码与上传开发版（miniprogram-ci）
 │   ├── publish.md        # 发布上线
 │   ├── message-templates.md # 订阅消息模板
+│   ├── cos-storage.md    # 腾讯云 COS：建桶、传图、环境变量、换桶排查
 │   └── update.md         # 版本更新
 ├── steps/                # 首次部署的 16 个步骤，一步一个文件
 ├── references/
 │   ├── values.md         # 13 项值：从哪拿、什么格式、落到哪
 │   ├── project-facts.md  # 仓库、目录、命令、函数、触发器、索引、订阅消息字段
 │   └── troubleshooting.md# 按阶段定位的排查手册
-├── assets/images/        # 15 张示意图，按相对路径引用
+├── assets/images/        # 22 张示意图，文中按相对路径引用（不入包，见下）
 ├── scripts/
 │   ├── upload-cos.mjs    # 把系统图片传到 COS
+│   ├── mp-ci.mjs         # 出预览码、上传开发版（miniprogram-ci）
 │   └── pack.py           # 校验并打包
 └── dist/                 # 打包产物，不入库
 ```
@@ -88,7 +93,9 @@ mp-deploy-skill/
 python scripts/pack.py
 ```
 
-它会校验 frontmatter、图片引用、流程入口、步骤索引，然后生成 `dist/mp-deploy-skill.zip`。
+它会校验 frontmatter（含开放平台必填字段与未知字段）、图片引用、流程入口、步骤索引，然后生成 `dist/mp-deploy-skill.zip`。打包只收 `SKILL.md` + `flows/` + `steps/` + `references/` + `scripts/` 里的文本文件，`README.md`、`LICENSE`、`.gitignore`、`assets/images/` 一律不入包；协议通过 frontmatter 的 `license: MPL-2.0` 与本仓库地址声明。
+
+**图片不进包**：开放平台禁止上传二进制文件（`.png` 会被跳过），所以 `assets/images/` 不打包；包内所有图片引用在打包时改写成 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`，由智能体直接发给用户点开。仓库里仍用相对路径，本地预览和 GitHub/Gitee 页面照常显示。**换图必须同步推送到远端仓库，否则包里的链接会 404。**
 
 ## 与主仓库的关系
 
@@ -96,7 +103,7 @@ python scripts/pack.py
 
 - 主仓库：https://github.com/sysucats/zhongdamaopu
 - 图文版教程（给人看的）：https://docs.qq.com/doc/DSHhkTXdrTU5ZVVZD
-- 开发者版部署文档：主仓库 `maintenance/DEPLOY-ALIPAY-CLOUD.md`
+- 主仓库只留一个部署入口页（`maintenance/DEPLOY-ALIPAY-CLOUD.md`）和一份架构说明（`maintenance/ARCHITECTURE.md`），部署步骤都收在本仓库，避免两处各写一遍。
 
 ## 协议
 

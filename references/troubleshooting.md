@@ -48,7 +48,10 @@ privateKey=MIIEvQIBADANBgkqhkiG9w0...
 导入时目录选错了：要选能看到 `project.config.json` 的那一层（工作目录根），不是 `miniprogram/`。
 
 **照片传不上去**
-COS 四项（桶名、地域域名、SecretId、SecretKey）填错，或桶权限不是「私有读写」。也可能是 COS 的 `系统` 文件夹没上传。
+COS 四项（桶名、地域域名、SecretId、SecretKey）填错，或桶权限不是「私有读写」。也可能是 COS 的 `系统` 文件夹没上传。逐项排查走 `flows/cos-storage.md`。
+
+**图片 403 / 全是裂图**
+分两种情况：桶权限设成了公有读、或 `config.js` 里的图片地址还是原作者的桶；以及用子账号密钥时缺 `sts:GetFederationToken`，前端取不到临时凭证。见 `flows/cos-storage.md` 的「卡住了」。
 
 **照片一直「审核中」或不显示**
 定时触发器没配。配好后手动触发一次（控制台的「测试」）可以立刻验证。注意 0–8 点不跑，这个时段上传的要等到 8:00。

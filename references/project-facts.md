@@ -17,7 +17,7 @@
 |---|---|
 | `miniprogram/` | 小程序前端，开发者工具导入的是它 |
 | `functionsCloud/unionOp/` | 主云函数，所有业务接口 |
-| `functionsCloud/timeTrigger/` | 定时任务，压缩照片、更新榜单 |
+| `functionsCloud/timeTrigger/` | 定时任务：照片压缩 + 水印（纯 JS 管线，`imageOps.js` / `wmRender.js`）、更新榜单 |
 | `maintenance/initDatabase/系统/` | 初始数据里的图片素材 |
 | `maintenance/initStorage/系统/` | 要上传到 COS 的系统图片 |
 | `maintenance/scripts/` | 部署脚本：`login.mjs`、`deploy.mjs`、`buildNpm.mjs`、`preview.mjs` |
@@ -34,6 +34,16 @@
 | `npm run login -- cpt.key` | 登录支付宝云。`cpt.key` 里有两行 `appId=` / `privateKey=` 时可以省略 APPID |
 | `npm run deploy` | 复制部署配置 → 部署两个云函数 → 调 `unionOp.initData` 灌初始数据 |
 | `npm run preview` | 出预览二维码 `preview-qrcode.png`，需要 `private.<AppID>.key` |
+| `npm run upload` | 上传开发版，版本号取 `config.js` 的 `app_version`，需要上传密钥与 IP 白名单（1.20.7 起才有） |
+
+skill 自带的 CI 脚本（不依赖仓库版本，老版本也跑得通；仓库里有对应 npm 脚本时优先用 npm 那条）：
+
+| 命令 | 作用 |
+|---|---|
+| `node <skill>/scripts/mp-ci.mjs preview --root .` | 等价 `npm run preview` |
+| `node <skill>/scripts/mp-ci.mjs upload --root .` | 上传开发版，版本号默认取 `config.js` 的 `app_version`，备注用 `--desc` |
+
+两个命令都要求：项目根 `npm install` 过（`node_modules/miniprogram-ci` 在）、根目录有 `private.<AppID>.key`、后台「小程序代码上传」的 IP 白名单已放行当前公网 IP。上传只进「开发版本」，**提交审核与发布不能自动化**。
 
 部署脚本的行为：
 
@@ -68,7 +78,8 @@ module.exports = {
 
 ## 云函数与环境变量
 
-- 函数：`unionOp`、`timeTrigger`，运行环境 NODE JS 18，内存 1024MB。
+- 函数：`unionOp`、`timeTrigger`，运行环境 NODE JS 18（平台实测锁在 `18.18.2`，`cloudbaserc.json` 的 `runtime` 字段会被忽略，**升不了 20+**），内存 1024MB。
+- 依赖不能选 `engines` 要求 ≥19 的版本：本地 Node 22 装得上，云端跑不起来。
 - 环境变量在控制台「环境管理 → 环境概览」页底的「全局环境变量」区块添加，两个函数共用：
 
 | 变量 | 值 |

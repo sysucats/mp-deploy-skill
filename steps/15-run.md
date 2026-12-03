@@ -26,15 +26,17 @@
 
 想直接给用户一张手机能扫的码：
 
-1. 先让用户在 [mp.weixin.qq.com](https://mp.weixin.qq.com/)「开发管理 → 开发设置 → 小程序代码上传」生成并下载密钥。
+1. 先让用户在 [mp.weixin.qq.com](https://mp.weixin.qq.com/)「开发管理 → 开发设置 → 小程序代码上传」生成并下载密钥，顺手把本机公网 IP 加进同一页的 IP 白名单。
 2. 把下载到的文件放到项目根目录，改名 `private.<AppID>.key`，例如 `private.wx123abc456def.key`。
 3. AI 执行：
 
 ```bash
-npm run preview
+node <skill目录>/scripts/mp-ci.mjs preview --root .
 ```
 
 生成 `preview-qrcode.png`，效果和开发者工具点「预览」一样。把图片给用户扫。
+
+（正式版仓库里有 `npm run preview`，跑得通就用它，等价；老版本没有这条脚本时用上面的命令。）完整说明见 `flows/preview-upload.md`。
 
 ### 验证上传
 
@@ -53,6 +55,7 @@ npm run preview
 - 部署指引某行红 → 按红字定位：环境变量缺项回第 10 步，域名回第 11 步，接口权限回第 12 步。
 - 导入报「不是小程序项目」→ 目录选错，选工作目录根，不是 `miniprogram/`。
 - 编译报找不到 npm 包 → 回第 8 步重新构建，再「工具 → 清缓存 → 全部清除」。
-- `npm run preview` 报找不到密钥 → 文件名必须是 `private.<AppID>.key`，放在根目录。
+- `preview` 报找不到密钥 → 文件名必须是 `private.<AppID>.key`，放在根目录。
+- 预览报 `80082 invalid ip` → 后台「小程序代码上传」的 IP 白名单没加当前公网 IP。
 - 扫码打开空白 → 检查第 9 步部署是否成功、第 10 步环境变量是否齐。
 - 照片一直不显示 → 第 13 步触发器没配，或当前不在 8:00–23:55。

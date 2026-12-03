@@ -58,7 +58,7 @@ GitHub 打不开就用 Gitee 的发行版页，内容一致。
 
 ## 6. 发版
 
-前端有改动（`miniprogram/` 下任何文件）就要重新上传审核，见 `flows/publish.md`。
+前端有改动（`miniprogram/` 下任何文件）就要重新上传审核：AI 先 `node <skill目录>/scripts/mp-ci.mjs upload --root .` 传开发版，用户在后台点「提交审核」，完整步骤见 `flows/publish.md`。
 
 只改了后端则不用发版，重新部署即生效，用户端清一下小程序缓存就能看到新数据。
 
