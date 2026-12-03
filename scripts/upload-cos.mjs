@@ -3,14 +3,16 @@
 // 需要环境变量：COS_BUCKET、COS_REGION、COS_SECRET_ID、COS_SECRET_KEY
 // 依赖：npm i --no-save cos-nodejs-sdk-v5
 
+import { createReadStream } from 'node:fs'
 import { readdir, stat } from 'node:fs/promises'
 import { join, relative, extname, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 
-const require = createRequire(import.meta.url)
 const ROOT = resolve(process.argv[2] || process.cwd())
 const SRC = join(ROOT, 'maintenance', 'initStorage', '系统')
 const PREFIX = '系统/'
+// 依赖装在项目根目录，所以从项目根解析，而不是从本脚本位置
+const require = createRequire(join(ROOT, 'package.json'))
 
 const { COS_BUCKET, COS_REGION, COS_SECRET_ID, COS_SECRET_KEY } = process.env
 const missing = Object.entries({ COS_BUCKET, COS_REGION, COS_SECRET_ID, COS_SECRET_KEY })
@@ -73,7 +75,7 @@ async function main() {
             Bucket: COS_BUCKET,
             Region: COS_REGION,
             Key: key,
-            Body: require('node:fs').createReadStream(file),
+            Body: createReadStream(file),
             ContentType: TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
           }, (err, data) => (err ? rej(err) : res(data)))
         })

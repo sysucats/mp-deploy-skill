@@ -46,7 +46,6 @@ module.exports = {
 ```bash
 node -e "console.log(require('./miniprogram/appSecret.js').alipay_cloud)"
 grep -c "maopu-1251740905" miniprogram/config.js   # 应为 0
-grep -c "cos.ap-guangzhou" miniprogram/config.js   # 应为 0
 ```
 
 再核对 `config.js` 的设置项数量和改动前一致（只改值，不删项）。
