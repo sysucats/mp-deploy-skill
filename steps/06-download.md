@@ -59,10 +59,12 @@ npm install
 
 ```bash
 npm i --no-save cos-nodejs-sdk-v5
+COS_BUCKET=maopu-1251740905 COS_REGION=ap-guangzhou \
+COS_SECRET_ID=AKID... COS_SECRET_KEY=... \
 node <skill目录>/scripts/upload-cos.mjs
 ```
 
-脚本会读环境变量（或交互输入）`COS_BUCKET`、`COS_REGION`、`COS_SECRET_ID`、`COS_SECRET_KEY`，把 `maintenance/initStorage/系统` 下的文件逐个传到 `系统/` 前缀下。
+脚本从环境变量读四个参数（`COS_BUCKET`、`COS_REGION`、`COS_SECRET_ID`、`COS_SECRET_KEY`），把 `maintenance/initStorage/系统` 下的文件逐个传到 `系统/` 前缀下。`COS_REGION` 就是地域域名里 `cos.` 和 `.myqcloud.com` 中间那段。
 
 脚本跑不通（比如装依赖失败）就退回手动：让用户在 COS 控制台进桶 → 「文件列表」→ 上传文件夹，选 `maintenance/initStorage/系统`，上传后确认桶里有 `系统/` 目录。
 
