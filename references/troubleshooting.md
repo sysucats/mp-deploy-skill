@@ -56,6 +56,24 @@ COS 四项（桶名、地域域名、SecretId、SecretKey）填错，或桶权�
 **地图打不开、定位没反应**
 `wx.getFuzzyLocation` 和 `wx.chooseLocation` 没申请或没通过。第 12 步。
 
+**报「xxx 不在以下合法域名列表中」**
+控制台红字会写清是哪个列表（request / uploadFile / downloadFile），照着补。
+
+![控制台提示不在合法域名列表](../assets/images/err-domain-console.png)
+
+1. 后台 <https://mp.weixin.qq.com> → 开发管理 → 开发设置 → 服务器域名，把缺的那条加到**对应的**列表里。
+2. 回开发者工具：右上角「详情」→「项目配置」→ 域名信息，点右边的刷新按钮，再编译。
+
+![详情-项目配置-刷新域名信息](../assets/images/err-domain-refresh.png)
+
+图里是别的平台的示例域名，只看位置，不要照抄。注意三处列表要分别填：接口请求是 request，上传照片到 COS 需要 uploadFile，显示图片需要 downloadFile。
+
+**上传照片后提示「订阅错误，请联系管理员」**
+消息模板没配。见 `flows/message-templates.md`。
+
+**审核被拒说类目不符**
+后台「设置 → 基本设置 → 服务类目」换成「工具 → 信息查询」。更多被拒情形见 `flows/publish.md` 的「卡住了」。
+
 **小程序能开但一片空白**
 先看部署是不是真的成功（第 9 步的返回 `ok` 是否为 true），再看环境变量是否缺项。
 

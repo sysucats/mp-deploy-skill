@@ -1,8 +1,19 @@
 # 猫谱部署 skill（mp-deploy-skill）
 
-把一份[中大猫谱](https://github.com/sysucats/zhongdamaopu)小程序从零部署到用户自己的账号下。装进 WorkBuddy 等支持 skill 的智能体后，用户只要说一句 **「开始部署猫谱」**，智能体就会带着他一步一步走完：注册小程序、开支付宝云、开腾讯云 COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、配环境变量和域名、申请接口权限、配定时触发器、建索引、真机验证、发布上线。
+把一份[中大猫谱](https://github.com/sysucats/zhongdamaopu)小程序部署到用户自己的账号下，或者对已经部署好的猫谱做后续维护。装进 WorkBuddy 等支持 skill 的智能体后，用户说一句 **「开始部署猫谱」**，智能体会先问要做哪件事，再带着他一步一步走。
 
 面向非开发者设计：智能体负责所有命令和文件改动，用户只做必须由人在网页或客户端点的部分。
+
+## 能做的六件事
+
+| 用户想干什么 | 入口 | 内容 |
+|---|---|---|
+| 从零部署一份 | `flows/first-deploy.md` | 16 步：注册小程序、支付宝云、COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布 |
+| 改成本校的猫谱 | `flows/customize.md` | 换名字文案、主题色、图标、校区、第一只猫、徽章 |
+| 发布上线 | `flows/publish.md` | 版本号、关功能、上传、隐私协议、服务类目、提交审核、被拒对策 |
+| 配置消息模板 | `flows/message-templates.md` | 四个订阅消息模板的选用、字段核对、小程序端填写 |
+| 版本更新 | `flows/update.md` | 备份、取正式版、保留配置、补新增项、重新部署、验证发版 |
+| 部署出问题 | `references/troubleshooting.md` | 按阶段定位的报错手册 |
 
 ## 安装
 
@@ -14,9 +25,9 @@
 
 > 开始部署猫谱
 
-也可以说「部署猫谱小程序」「帮我搭一个猫谱」。
+也可以直接说「改造猫谱」「猫谱发布上线」「配置消息模板」「更新猫谱代码」，会跳到对应流程。
 
-## 它会做什么
+## 首次部署的 16 步
 
 | 步骤 | 内容 | 谁做 |
 |---|---|---|
@@ -43,13 +54,19 @@
 
 ```
 mp-deploy-skill/
-├── SKILL.md              # 入口：触发词、执行规则、步骤索引、进度文件模板
-├── steps/                # 16 个步骤，一步一个文件，按需加载
+├── SKILL.md              # 入口：触发词、任务菜单、执行规则、进度文件模板
+├── flows/                # 任务型流程，一个场景一个文件
+│   ├── first-deploy.md   # 首次部署（含 16 步索引）
+│   ├── customize.md      # 改造成本校猫谱
+│   ├── publish.md        # 发布上线
+│   ├── message-templates.md # 订阅消息模板
+│   └── update.md         # 版本更新
+├── steps/                # 首次部署的 16 个步骤，一步一个文件
 ├── references/
 │   ├── values.md         # 13 项值：从哪拿、什么格式、落到哪
-│   ├── project-facts.md  # 仓库、目录、命令、函数、触发器、索引等事实
+│   ├── project-facts.md  # 仓库、目录、命令、函数、触发器、索引、订阅消息字段
 │   └── troubleshooting.md# 按阶段定位的排查手册
-├── assets/images/        # 9 张示意图，步骤里按相对路径引用
+├── assets/images/        # 15 张示意图，按相对路径引用
 ├── scripts/
 │   ├── upload-cos.mjs    # 把系统图片传到 COS
 │   └── pack.py           # 校验并打包
@@ -58,10 +75,11 @@ mp-deploy-skill/
 
 ## 修订
 
-- **改某一步的文案或操作**：只改 `steps/NN-*.md`，其余文件不用动。每步都有固定的「谁做 / 操作 / 完成标准 / 卡住了」结构，照着填。
-- **加一步或调顺序**：新建或重命名 `steps/` 里的文件，同时改 `SKILL.md` 的步骤索引表——`scripts/pack.py` 会校验两者是否一致，对不上会报错。
-- **换示意图**：把图片放进 `assets/images/`，在步骤文件里用 `![说明](../assets/images/文件名.png)` 引用。打包脚本会检查每个引用是否存在。
-- **改项目事实**（新增环境变量、改命令、改触发器表达式）：改 `references/project-facts.md`，步骤文件里尽量不重复写这些内容。
+- **改某一步的操作**：只改 `steps/NN-*.md`，其余文件不用动。每步都有固定的「谁做 / 操作 / 完成标准 / 卡住了」结构。
+- **改某个场景**：改 `flows/*.md`。首次部署的步骤索引写在 `flows/first-deploy.md`，加步骤要同时改那里。
+- **加减任务入口**：改 `SKILL.md` 顶部的任务菜单表；`scripts/pack.py` 会校验 `flows/` 下每个文件都被 SKILL.md 引用，漏挂会报错。
+- **换示意图**：把图片放进 `assets/images/`，在文件里用 `![说明](../assets/images/文件名.png)` 引用。打包脚本会检查引用是否存在。
+- **改项目事实**（新增环境变量、改命令、改触发器表达式、订阅消息字段）：改 `references/project-facts.md`，步骤与流程文件里尽量不重复写。
 - **新增报错案例**：加到 `references/troubleshooting.md` 对应的阶段。
 
 改完跑一次：
@@ -70,11 +88,11 @@ mp-deploy-skill/
 python scripts/pack.py
 ```
 
-它会校验 frontmatter、图片引用、步骤索引，然后生成 `dist/mp-deploy-skill.zip`。
+它会校验 frontmatter、图片引用、流程入口、步骤索引，然后生成 `dist/mp-deploy-skill.zip`。
 
 ## 与主仓库的关系
 
-本仓库只放部署知识与示意图，**不含猫谱代码**。部署时智能体会从 [Releases](https://github.com/sysucats/zhongdamaopu/releases/latest) 下载最新正式版，所以这里不需要跟着代码版本更新；只有部署流程本身变了才需要改。
+本仓库只放部署知识与示意图，**不含猫谱代码**。部署时智能体会从 [Releases](https://github.com/sysucats/zhongdamaopu/releases/latest) 下载最新正式版，所以这里不必跟着代码版本更新；只有流程本身变了才需要改。
 
 - 主仓库：https://github.com/sysucats/zhongdamaopu
 - 图文版教程（给人看的）：https://docs.qq.com/doc/DSHhkTXdrTU5ZVVZD

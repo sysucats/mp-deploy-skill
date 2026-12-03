@@ -104,3 +104,35 @@ module.exports = {
 - 页面路径：`pages/debug/deployTip/deployTip`
 - 编译模式已配在 `project.config.json`，名为「部署指引」。
 - 这一页会逐项检查环境变量、网关连通性等，全绿说明前后端通了。
+
+## 改造成本校时会碰到的地方
+
+| 要改什么 | 在哪 | 备注 |
+|---|---|---|
+| 版本号 | `miniprogram/config.js` 的 `app_version` | 关于页显示它，发版时与上传填的一致 |
+| 小程序名与文案 | `miniprogram/config.js` 的 `text` 段 | 改双引号内文字，不要删设置项 |
+| 主题色 | `app.wxss` 的 `--color-primary*` 五个变量、`app.json` 的 `navigationBarBackgroundColor`、`pages/map/map.js` 里三处 `#ffd101` | 漏改 map.js 会出现按钮与地图色不一致 |
+| 图标 | `pages/public/images/`、`pages/packageA/pages/images/` | 按文件名替换，不要改名 |
+| COS 系统图 | `maintenance/initStorage/系统/` 上传后的对象 | 同名覆盖即时生效，不用发版 |
+| 校区与区域 | 小程序「关于页 → 校区/区域/花色」 | 数据存在数据库，不在代码里 |
+| 徽章 | 小程序「关于页 → 徽章管理」 | 可不配全等级 |
+| 页面功能开关 | 小程序「关于页 → 页面设置」 | 送审前关掉跑不通的功能 |
+
+## 订阅消息模板
+
+代码里的配置项在 `miniprogram/pages/manage/pageSettings/desc.js` 的 `subscribe` 段，用户在小程序「关于页 → 页面配置 → 订阅消息模板」里填。四组，每组一个 ID 加若干字段名：
+
+| 配置项 | 用途 | 字段 |
+|---|---|---|
+| `verify#*` | 审核结果通知 | ID / title / content / note |
+| `notifyVerify#*` | 提醒管理审核 | ID / title / number / time |
+| `notifyChkFeedback#*` | 提醒管理查看反馈 | ID / title / number / time |
+| `feedback#*` | 反馈结果通知 | ID / title / content / time |
+
+字段名要跟后台模板的 `{{thing7.DATA}}` 对上，只填 `thing7`。模板里出现 `phrase` 类型就不能用。
+
+## 发布
+
+- 服务类目：工具 → 信息查询。
+- 首次送审的隐私协议文案可参考 `miniprogram/pages/info/agreement/agreement.js`。
+- 改 `miniprogram/` 下任何文件都要重新审核发布；改后端只需 `npm run deploy`。
