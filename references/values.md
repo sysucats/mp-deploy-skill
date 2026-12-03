@@ -16,7 +16,7 @@
 | 8 | COS 地域域名 | 第 5 步，桶详情页 | `cos.ap-guangzhou.myqcloud.com` 这种 | `config.js` 里所有图片地址；环境变量 `OSS_ENDPOINT` |
 | 9 | 腾讯云 SecretId | 第 5 步，「API 密钥管理」新建密钥 | `AKID` 开头 | 环境变量 `OSS_SECRET_ID` |
 | 10 | 腾讯云 SecretKey | 第 5 步，同上 | 32 位左右字母数字 | 环境变量 `OSS_SECRET_KEY` |
-| 11 | CPT 的 APPID | 第 9 步，「全局设置 → CPT 密钥管理」 | `2021` 开头的长数字 | `cpt.key` 第一行 `appId=` |
+| 11 | CPT 的 APPID | 第 9 步，「全局设置 → 全局管理 → CPT 密钥 → 生成密钥」 | `2021` 开头的长数字 | `cpt.key` 第一行 `appId=` |
 | 12 | CPT 私钥 | 第 9 步，同页生成 | 一大段以 `MII` 开头的字符 | `cpt.key` 第二行 `privateKey=`。**不进对话** |
 | 13 | 代码上传密钥 | 第 15 步，微信后台「开发管理 → 开发设置 → 小程序代码上传」下载 | 一个 `.key` 文件 | 项目根目录，改名 `private.<AppID>.key` |
 
