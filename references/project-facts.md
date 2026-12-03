@@ -128,6 +128,24 @@ module.exports = {
 
 现成工具：云函数用同目录的 `dateQuery.js`（`gt/gte/lt/lte`），前端用 `miniprogram/utils/dateQuery.js`。聚合管道 `$match` 里同样适用。
 
+### 时区
+
+云端容器 **TZ = UTC**（不是北京时间）。凡是"今天 / 本月 / 本周"以及把时间戳格式化成日期的代码，都要显式按北京时间处理：
+
+```js
+// 北京月初（getPhotoRank.js 的写法）
+const bj = new Date(Date.now() + 8 * 3600 * 1000)
+const firstDay = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), 1) - 8 * 3600 * 1000)
+
+// 北京日期串
+new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+
+// 按北京日期取分量（显示用）
+const d = new Date(ts + 8 * 3600 * 1000); d.getUTCMonth(); d.getUTCDate()
+```
+
+`new Date(y, m, d)` 这种本地构造在云端等于 UTC，不要用。
+
 ## 自检页
 
 - 页面路径：`pages/debug/deployTip/deployTip`
