@@ -128,6 +128,14 @@ module.exports = {
 
 现成工具：云函数用同目录的 `dateQuery.js`（`gt/gte/lt/lte`），前端用 `miniprogram/utils/dateQuery.js`。聚合管道 `$match` 里同样适用。
 
+## 写入日期：必须用 Date 对象
+
+范围查询的写法对了，写入端也不能写错类型：**写库的日期统一用 `new Date()` 对象，不要写 `new Date().toISOString()`**。后者落库是 string，会和历史数据（date）混在同一个字段里，范围查询只能命中一部分，排序也会按 BSON 类型分组而不是按时间。
+
+`toISOString()` 只在两个地方用：日志、查询条件里的 `{$date: ...}`。
+
+改完用 `node maintenance/scripts/typecheck.mjs` 体检（扫全字段的 `$type` 分布，退出码 1 表示存在混类型）。已知还没统一的只有 `cat.nickname` / `cat.characteristics`（string 与 array 混写，业务字段，前端有兼容）。
+
 ### 时区
 
 云端容器 **TZ = UTC**（不是北京时间）。凡是"今天 / 本月 / 本周"以及把时间戳格式化成日期的代码，都要显式按北京时间处理：
