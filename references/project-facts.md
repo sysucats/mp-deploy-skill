@@ -20,7 +20,9 @@
 | `functionsCloud/timeTrigger/` | 定时任务：照片压缩 + 水印（纯 JS 管线，`imageOps.js` / `wmRender.js`）、更新榜单 |
 | `maintenance/initDatabase/系统/` | 初始数据里的图片素材 |
 | `maintenance/initStorage/系统/` | 要上传到 COS 的系统图片 |
-| `maintenance/scripts/` | 部署脚本：`login.mjs`、`deploy.mjs`、`buildNpm.mjs`、`preview.mjs` |
+| `maintenance/scripts/` | 部署脚本：`login.mjs`、`deploy.mjs`、`buildNpm.mjs`、`preview.mjs`、`typecheck.mjs` |
+| `maintenance/migrate/` | 数据导入：mongodump → ndjson → 云端，含 `extract.mjs` / `run.mjs` / `schema.mjs`，用法见该目录 README |
+| `functionsCloud/migrate/` | 导入专用云函数，迁移期间临时部署，导完删除（`secret.js` 决定开关，不进仓库） |
 | `cloudbaserc.example.json` | 部署配置模板，复制成 `cloudbaserc.json` 使用 |
 
 ## 命令行
@@ -35,6 +37,8 @@
 | `npm run deploy` | 复制部署配置 → 部署两个云函数 → 调 `unionOp.initData` 灌初始数据 |
 | `npm run preview` | 出预览二维码 `preview-qrcode.png`，需要 `private.<AppID>.key` |
 | `npm run upload` | 上传开发版，版本号取 `config.js` 的 `app_version`，需要上传密钥与 IP 白名单（1.20.7 起才有） |
+| `node maintenance/migrate/run.mjs --plan` | 看数据导入计划（哪些集合导入/跳过/清空），完整流程见 `maintenance/migrate/README.md` |
+| `node maintenance/scripts/typecheck.mjs` | 字段类型体检：日期被写成字符串这类混类型会让范围查询静默返回 0 条 |
 
 skill 自带的 CI 脚本（不依赖仓库版本，老版本也跑得通；仓库里有对应 npm 脚本时优先用 npm 那条）：
 
