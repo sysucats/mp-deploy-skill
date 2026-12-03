@@ -110,6 +110,24 @@ module.exports = {
 
 日期字段的下拉里只有 `long`，没有 `date`，选 `long`。
 
+> 实测库里 `photo.mdate` / `badge.givenTime` / `cat.mphoto` / `photo.create_date` 都是 **date** 类型（`$type: 'date'`），不是 long。索引按 long 建不会报错，但对 date 字段用不上。
+
+## 日期范围查询（极易踩）
+
+库里的日期字段是 `date` 类型，查询条件直接传 `new Date()` 或 ISO 字符串时，服务端按 **string** 比较，类型不匹配 → **静默返回 0 条，不抛错**。表现是榜单空白、关注流永远没内容、统计页本月新增为 0。
+
+必须用 MongoDB Extended JSON：
+
+```js
+// 对
+{ mdate: { $gte: { $date: d.toISOString() } } }
+// 错（返回 0 条，不报错）
+{ mdate: { $gte: d } }
+{ mdate: { $gte: d.toISOString() } }
+```
+
+现成工具：云函数用同目录的 `dateQuery.js`（`gt/gte/lt/lte`），前端用 `miniprogram/utils/dateQuery.js`。聚合管道 `$match` 里同样适用。
+
 ## 自检页
 
 - 页面路径：`pages/debug/deployTip/deployTip`
