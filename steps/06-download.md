@@ -23,6 +23,14 @@ curl -sS "https://api.github.com/repos/sysucats/zhongdamaopu/releases?per_page=3
 
 第一条就是最新的，`"prerelease": true` 表示预览版。也可以直接看页面：<https://github.com/sysucats/zhongdamaopu/releases>
 
+GitHub 连不上就换 Gitee，同一份发行版，tag 一致：
+
+```bash
+# 注意必须带 direction=desc：Gitee 这个接口默认正序，不加会返回 2022 年的 v1.8.x
+curl -sS "https://gitee.com/api/v5/repos/sysucats/zhongdamaopu/releases?direction=desc&per_page=3" \
+  | grep -E '"tag_name"|"prerelease"'
+```
+
 **为什么必须用最新那条**：v2 是支付宝云架构（`functionsCloud/`、`cloudbaserc.example.json`、`maintenance/initStorage/系统`），v1 是旧的 EMAS 架构（`functionsEMAS/`、根目录 `initStorage/`）。本技能全部按 v2 写，下到 v1 第 3 步校验就过不了。
 
 **下到预览版要在报告里说明**：写清「代码是预览版 vX.X.X」，并记下上一个正式版 tag 备用。用户问「为什么不用稳定版」就直接答：稳定版还是 v1 旧架构，装不出这套流程。
@@ -34,11 +42,14 @@ curl -L -o mp.zip https://github.com/sysucats/zhongdamaopu/archive/refs/tags/<ta
 unzip -q mp.zip && rm mp.zip
 ```
 
-GitHub 慢或断时加加速前缀重试（实测可用）：
+GitHub 慢或断时，两条路任选：
 
 ```bash
+# 加速前缀（实测可用）
 curl -L -o mp.zip https://ghfast.top/https://github.com/sysucats/zhongdamaopu/archive/refs/tags/<tag>.zip
-# 备选：https://gh-proxy.com/<原地址>
+
+# 或直接走 Gitee 的源码包，tag 与 GitHub 相同
+curl -L -o mp.zip https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip
 ```
 
 Windows 没有 `unzip` 时用 PowerShell 的 `Expand-Archive`。解压出来是一层 `zhongdamaopu-<版本号>`，把里层内容**挪到工作目录根下**，然后删掉空壳目录。
@@ -117,8 +128,8 @@ node <skill目录>/scripts/upload-cos.mjs
 
 ## 卡住了
 
-- GitHub 下载超时 → 加 `https://ghfast.top/` 或 `https://gh-proxy.com/` 前缀重试；仍不行让用户用浏览器下载好 zip 放进工作目录，AI 负责解压。
-- 想换 Gitee 发行版页兜底 → **别换**。Gitee 那边的发行版停在 2022 年的 v1.8.x，拿下来是三四年前的代码。只走 GitHub 或浏览器。
+- GitHub 下载超时 → 先加 `https://ghfast.top/` 或 `https://gh-proxy.com/` 前缀；整个 GitHub 都打不开就走 Gitee 源码包 `https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip`（v2.0.1 实测 11.4 MB、806 个文件，结构与 GitHub 完全一致）。都不行才让用户用浏览器下载好 zip 放进工作目录，AI 负责解压。
+- 拿到的代码是 v1.8.x/v1.19 之类 → 查版本的接口取反了：Gitee 的 releases 接口**默认正序**，必须带 `direction=desc`；GitHub 用 `releases/latest` 会跳过预览版。两种错都会让你下到旧架构，回第 1 步重取。
 - GitHub API 报 `rate limit`/403 → 匿名调用每小时 60 次，等一会儿或直接打开 releases 页面看第一条 tag，一样能拿到版本号。
 - 解压后中文文件名乱码 → 用 PowerShell 的 `Expand-Archive` 或 7-Zip 重新解压，不要在 Git Bash 里用 `unzip` 处理带中文的资源目录。
 - `npm install` 报证书错误 → 设置 `npm config set strict-ssl false` 只能临时用，优先换 npmmirror 源。

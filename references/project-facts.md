@@ -8,7 +8,7 @@
 - Gitee 镜像：https://gitee.com/sysucats/zhongdamaopu
 - 发布版下载页：https://github.com/sysucats/zhongdamaopu/releases
 - 只用 Releases 列表**第一条**的 Source code(zip)——最新那条经常是**预览版**（当前 v2.0.1 即 `prerelease`）。`releases/latest` 会跳过预览版，拿到的是 v1 旧架构，别用。master 是开发中的代码，随时可能跑不起来。
-- Gitee 镜像的**发行版停在 2022 年的 v1.8.x**，只是代码镜像，不能当下载兜底；GitHub 慢就加 `https://ghfast.top/` 前缀。
+- Gitee 发行版与 GitHub 同步到同一个 tag（含 v2.0.1 预览版），可作下载兜底：源码包 `https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip`。**列版本必须带 `direction=desc`**，该接口默认正序，不加会返回 2022 年的 v1.8.x。
 - v2 是支付宝云架构（`functionsCloud/`、`cloudbaserc.example.json`），v1 是旧 EMAS 架构（`functionsEMAS/`、根目录 `initStorage/`）。本技能的步骤全部按 v2 写。
 - 压缩包解压后套一层 `zhongdamaopu-<版本号>`，把里层内容挪到工作目录根下，直到直接看到 `miniprogram/`、`functionsCloud/`、`package.json`。
 - 版本号不写死在任何地方。需要核对时读 `functionsCloud/unionOp/index.js` 和 `functionsCloud/timeTrigger/index.js` 里的 `FUNCTION_VERSION`。
