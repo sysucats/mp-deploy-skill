@@ -6,7 +6,7 @@
 
 ## 几条不能省的规矩
 
-1. **只从 Releases 下正式版**，不要 `git clone`，也不要下 master 的 zip。master 是开发分支，随时可能跑不起来。
+1. **只从 Releases 下发布版**，不要 `git clone`，也不要下 master 的 zip。master 是开发分支，随时可能跑不起来。
 2. **先备份，再动手**。备份没做完不要覆盖任何文件。
 3. **配置文件不覆盖**。新包里带的是模板值，直接盖会把用户的桶名、AppSecret、文案全冲掉。
 
@@ -20,11 +20,11 @@
 
 **AI 做**：
 
-1. 打开 <https://github.com/sysucats/zhongdamaopu/releases/latest>，记下版本号（`v` 开头的 tag）。
+1. 打开 <https://github.com/sysucats/zhongdamaopu/releases>，**从上往下看第一条**，记下 tag。别用 `releases/latest`，它跳过预览版，而这个仓库的最新版常常就是预览版。
 2. 下载该版本的 Source code(zip)，解压到临时目录，不要直接解压到工作目录。
 3. 读 Release 说明，看有没有「新增环境变量」「新增索引」「需要重新部署」这类提示，逐条记下来待会儿照做。
 
-GitHub 打不开就用 Gitee 的发行版页，内容一致。
+下载慢就加 `https://ghfast.top/` 前缀。**不要改用 Gitee 发行版页**——那边停在 2022 年的 v1.8.x，是旧架构。如果这次要跨大版本（v1 → v2，`functionsEMAS/` 换成 `functionsCloud/`），别按「补丁更新」走，那等于换架构，回到 `flows/first-deploy.md` 重装一遍更稳。
 
 ## 3. 保留用户自己的东西
 
@@ -65,7 +65,7 @@ GitHub 打不开就用 Gitee 的发行版页，内容一致。
 ## 完成标准
 
 - [ ] 备份文件已生成，位置告诉过用户
-- [ ] 新版本号已记录，来源是 Releases 正式版
+- [ ] 新版本号已记录，来源是 Releases 最新发布版（预览版要在报告里标明）
 - [ ] 配置文件与图片已保留，新增配置项已补
 - [ ] 依赖已装、npm 已构建
 - [ ] 后端已重新部署，初始数据返回 `ok: true`

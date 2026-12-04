@@ -10,19 +10,35 @@
 
 ### AI 做
 
-**1. 取最新正式版版本号**
+**1. 取最新发布版的 tag**
+
+**不要用 `releases/latest`**——GitHub 这个接口会**跳过预览版**，而这个仓库最新的经常就是预览版（当前 `v2.0.1` 就是 `prerelease`）。用它你会拿到上一个正式版 `v1.20.6`，那是 `functionsEMAS/` 的旧架构，跟本技能的步骤对不上。
+
+直接取列表第一条：
 
 ```bash
-curl -sI https://github.com/sysucats/zhongdamaopu/releases/latest | grep -i location
+curl -sS "https://api.github.com/repos/sysucats/zhongdamaopu/releases?per_page=3" \
+  | grep -E '"tag_name"|"prerelease"'
 ```
 
-从返回的 `location` 里取出 tag（形如 `v1.20.5`）。GitHub 不通就用 Gitee 的发行版页，或直接问用户浏览器能不能打开。
+第一条就是最新的，`"prerelease": true` 表示预览版。也可以直接看页面：<https://github.com/sysucats/zhongdamaopu/releases>
+
+**为什么必须用最新那条**：v2 是支付宝云架构（`functionsCloud/`、`cloudbaserc.example.json`、`maintenance/initStorage/系统`），v1 是旧的 EMAS 架构（`functionsEMAS/`、根目录 `initStorage/`）。本技能全部按 v2 写，下到 v1 第 3 步校验就过不了。
+
+**下到预览版要在报告里说明**：写清「代码是预览版 vX.X.X」，并记下上一个正式版 tag 备用。用户问「为什么不用稳定版」就直接答：稳定版还是 v1 旧架构，装不出这套流程。
 
 **2. 下载并解压到工作目录**
 
 ```bash
 curl -L -o mp.zip https://github.com/sysucats/zhongdamaopu/archive/refs/tags/<tag>.zip
 unzip -q mp.zip && rm mp.zip
+```
+
+GitHub 慢或断时加加速前缀重试（实测可用）：
+
+```bash
+curl -L -o mp.zip https://ghfast.top/https://github.com/sysucats/zhongdamaopu/archive/refs/tags/<tag>.zip
+# 备选：https://gh-proxy.com/<原地址>
 ```
 
 Windows 没有 `unzip` 时用 PowerShell 的 `Expand-Archive`。解压出来是一层 `zhongdamaopu-<版本号>`，把里层内容**挪到工作目录根下**，然后删掉空壳目录。
@@ -34,6 +50,8 @@ ls
 ```
 
 必须能直接看到 `miniprogram/`、`functionsCloud/`、`package.json`、`maintenance/`。看到的是单独一个文件夹就说明没挪平，继续挪。
+
+**看到 `functionsEMAS/`、没有 `functionsCloud/`** → 拿到的是 v1 旧架构，回第 1 步换最新那条，不要在这份代码上继续往下走。
 
 **4. 下 cpt**
 
@@ -86,11 +104,12 @@ node <skill目录>/scripts/upload-cos.mjs
 
 **7. 报告**
 
-告诉用户：版本号是多少、代码位置、cpt 可用、依赖装好、系统图片传了几张。版本号必须是 `v` 开头的正式版。
+告诉用户：版本号是多少、代码位置、cpt 可用、依赖装好、系统图片传了几张。版本号是 `v` 开头的发布 tag；选中的是预览版就明写「预览版」，别含糊成「最新正式版」。
 
 ## 完成标准
 
-- [ ] 代码来自 Releases 最新正式版，版本号 `v` 开头，不是 master
+- [ ] 代码来自 Releases 的最新一条（预览版也行，但报告里要标明），`v` 开头，不是 master
+- [ ] 根下有 `functionsCloud/`，不是 `functionsEMAS/`
 - [ ] 工作目录根下直接能看到 `miniprogram`、`functionsCloud`、`package.json`
 - [ ] `cpt.exe`（macOS 为 `cpt`）在工作目录根下，`--version` 有输出
 - [ ] `npm install` 成功，没有红色报错
@@ -98,7 +117,9 @@ node <skill目录>/scripts/upload-cos.mjs
 
 ## 卡住了
 
-- GitHub 下载超时 → 换 Gitee 发行版页；仍不行就让用户用浏览器下载好 zip 放进工作目录，AI 负责解压。
+- GitHub 下载超时 → 加 `https://ghfast.top/` 或 `https://gh-proxy.com/` 前缀重试；仍不行让用户用浏览器下载好 zip 放进工作目录，AI 负责解压。
+- 想换 Gitee 发行版页兜底 → **别换**。Gitee 那边的发行版停在 2022 年的 v1.8.x，拿下来是三四年前的代码。只走 GitHub 或浏览器。
+- GitHub API 报 `rate limit`/403 → 匿名调用每小时 60 次，等一会儿或直接打开 releases 页面看第一条 tag，一样能拿到版本号。
 - 解压后中文文件名乱码 → 用 PowerShell 的 `Expand-Archive` 或 7-Zip 重新解压，不要在 Git Bash 里用 `unzip` 处理带中文的资源目录。
 - `npm install` 报证书错误 → 设置 `npm config set strict-ssl false` 只能临时用，优先换 npmmirror 源。
 - cpt 下不下来 → 先用文档页 https://opendocs.alipay.com/cloud/089gvu 核对最新地址（路径规律是 `<主机>/cpt/<windows_amd64|darwin_arm64|darwin_amd64|linux_amd64>/cpt`）；仍不行让用户用浏览器下好放进工作目录。不要从第三方站点下。

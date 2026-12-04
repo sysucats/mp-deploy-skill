@@ -5,7 +5,7 @@ display_name_en: Maopu Deploy
 description: 猫谱（中大猫谱/笃行猫谱）小程序的部署与运维助手。触发后先让用户选要做的事，再进入对应流程：从零部署（微信小程序注册、支付宝云环境、腾讯云 COS、正式版代码下载、配置改写、npm 构建、云函数与初始数据部署、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布）；改造成本校猫谱（文字、主题色、图标、校区、徽章）；用 miniprogram-ci 出预览码、上传开发版；上传审核发布；配置订阅消息模板；版本更新与后端重新部署；用腾讯云 COS 存文件（建桶、传系统图片、配 OSS 环境变量、换桶、照片 403 排查、买资源包）；部署故障排查。当用户说「开始部署猫谱」「部署猫谱小程序」「帮我搭一个猫谱」「装个猫谱」「改造猫谱」「猫谱发布上线」「出个预览码」「上传小程序代码」「配置消息模板」「更新猫谱代码」「照片传不上去」「换成 COS 存储」时使用。
 description_zh: 把中大猫谱小程序从零部署到用户自己的账号下，或对已部署实例做维护：注册小程序、开通支付宝云与腾讯云 COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、配环境变量与域名白名单、出预览码、提审发布、配订阅消息、版本更新与故障排查。面向非开发者，命令与文件改动全部由智能体执行。
 description_en: Deploy and maintain the Zhongda Maopu WeChat mini program on a user's own accounts, covering mini program registration, Alipay Cloud and Tencent COS setup, config rewrites, npm build, cloud function deployment, preview and upload via miniprogram-ci, release, subscription templates, upgrades and troubleshooting. Commands and file edits are handled by the agent, so non-developers only click through web consoles.
-version: 1.2.2
+version: 1.2.3
 author: Zing22
 license: MPL-2.0
 examples_zh:
@@ -56,7 +56,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, WebFetch
 
 1. **不让用户复制命令。** 下载、解压、改文件、装依赖、构建、部署、出预览码，全部自己执行。用户只需要在网页上点、在客户端里点、把值发过来。
 2. **不让用户改文件。** 收到值就自己写进对应文件，写完报告改了哪个文件哪个字段。只有 CPT 私钥例外：私钥不进对话，让用户存成文件（见第 9 步）。
-3. **只从正式版下载代码。** 用 GitHub Releases 的最新正式版，禁止 `git clone`、禁止下载 master 的 zip。GitHub 打不开换 Gitee 发行版页。
+3. **只从 Releases 下载代码。** 取 releases 列表的**第一条**——可能是预览版，别用 `releases/latest`（它会跳过预览版，给你旧架构的 v1）。禁止 `git clone`、禁止下载 master 的 zip。GitHub 慢就加 `https://ghfast.top/` 前缀；Gitee 发行版停在 v1.8.x，不要拿来兜底。
 4. **预览和上传自己跑。** 用 `miniprogram-ci`（`scripts/mp-ci.mjs`）出预览码、传开发版，不让用户打开微信开发者工具点上传。但「提交审核」「发布」必须用户在后台点，不要代点、也不要索要后台权限。
 5. **只用固定值。** 云环境名固定 `maopu`，COS 桶名前缀固定 `maopu`，配置文件里的 `env` 固定 `maopu`。不要自创名字，也不要让用户自创。
 6. **不擅自动其它设置。** 只改流程里点名的字段。改完列一份「改了哪些行」给用户核对。

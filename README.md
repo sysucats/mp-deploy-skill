@@ -38,7 +38,7 @@
 | 03 | 注册小程序，拿 AppID / AppSecret | 用户 |
 | 04 | 开通支付宝云，环境名固定 `maopu` | 用户 |
 | 05 | 开通腾讯云 COS，建桶 `maopu` | 用户 |
-| 06 | 下载最新正式版代码、cpt、依赖，上传系统图片 | AI |
+| 06 | 下载最新发布版代码（可能是预览版）、cpt、依赖，上传系统图片 | AI |
 | 07 | 改 `appSecret.js` / `config.js` | AI |
 | 08 | 构建 npm | AI |
 | 09 | 登录并部署后端 | 用户出密钥，AI 执行 |
@@ -99,7 +99,7 @@ python scripts/pack.py
 
 ## 与主仓库的关系
 
-本仓库只放部署知识与示意图，**不含猫谱代码**。部署时智能体会从 [Releases](https://github.com/sysucats/zhongdamaopu/releases/latest) 下载最新正式版，所以这里不必跟着代码版本更新；只有流程本身变了才需要改。
+本仓库只放部署知识与示意图，**不含猫谱代码**。部署时智能体会从 [Releases](https://github.com/sysucats/zhongdamaopu/releases) 下载最新发布版，所以这里不必跟着代码版本更新；只有流程本身变了才需要改。
 
 - 主仓库：https://github.com/sysucats/zhongdamaopu
 - 图文版教程（给人看的）：https://docs.qq.com/doc/DSHhkTXdrTU5ZVVZD
