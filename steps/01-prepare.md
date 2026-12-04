@@ -22,63 +22,72 @@
 node -v
 ```
 
-不是 18 就用 **fnm** 装。fnm 是 Node 官方的版本管理器，装完不往系统 PATH 里塞 node、不需要管理员权限，也不会跟机器上已有的 Node/nvm 抢版本——后面每条命令都能明确指到 18。
+不是 18 就用 **fnm** 装。fnm 是 Node 官方的版本管理器，不往系统 PATH 里塞 node、不要管理员权限，也不会跟机器上已有的 Node/nvm 抢版本——后面每条命令都能明确指到 18。
+
+**① 装 fnm 本体（分平台）**
 
 ```bash
-# 1. 装 fnm 本体（winget 是 Win10 1809 以后自带）
+# Windows：winget 是 Win10 1809 以后自带
 winget install --id Schniz.fnm -e --accept-package-agreements --accept-source-agreements
 
-# 2. 装 Node 18，并设成默认版本
+# macOS：官方安装脚本，检测到 Homebrew 会自动走 brew install fnm
+curl -o- https://fnm.vercel.app/install | bash
+```
+
+macOS 这个脚本会**顺手改 shell 配置**：往 `~/.zshrc`（bash 用户是 `~/.profile`）追加 `eval "$(fnm env --shell zsh)"`，末尾提示 `source` 一下。所以 macOS 装完刷新配置就认得 `fnm`；Windows 那边 winget 只写用户 PATH，已运行的进程读不到，当前 shell 可能要重开终端。
+
+**② 装 Node 18 并设默认（两平台一样）**
+
+```bash
 fnm install 18
-fnm default 18
+fnm default 18                     # install 只下载不激活，这句不能省
+eval "$(fnm env --shell bash)"     # macOS zsh 用 --shell zsh
 
-# 3. 让当前 shell 用上 fnm 管的那份 node
-eval "$(fnm env --shell bash)"
-
-# 4. 验证
 node -v    # v18.x（写作时是 v18.20.8）
 npm -v     # 10.x
 ```
 
-**fnm 有个必须知道的性质**：它不往系统 PATH 里写 node，只在你 `eval "$(fnm env …)"` 之后，把对应版本临时注入当前 shell。所以：
+**fnm 有个必须知道的性质**：它不往系统 PATH 里写 node，只在你 `eval "$(fnm env …)"` 之后把版本临时注入当前 shell。所以：
 
 - 新终端里 `node -v` 报 `command not found`，**不代表没装成**，缺的是那行 eval。
-- WorkBuddy 每次 Bash 调用都是**全新 shell**，上一条命令的 PATH 不会留到下一次。要用 node/npm 就得在同一行前面带上 eval：
+- WorkBuddy 每次 Bash 调用都是**全新 shell**，而且是**非交互**的，不读 `.zshrc` / `.profile` / `.bashrc`——所以即使 macOS 安装脚本已经帮你配好，AI 这边照样得自己带环境，别指望那份配置。
 
 ```bash
-eval "$(fnm env --shell bash)" && npm install
+eval "$(fnm env --shell bash)" && npm install    # 每次带
+fnm exec --using=18 npm install                  # 或交给 fnm 自己带
 ```
 
-- 不想每次写 eval，就用 `fnm exec`，它自带环境，等价且更省事：
-
-```bash
-fnm exec --using=18 node -v
-fnm exec --using=18 npm install
-```
-
-- 刚装完时当前 shell 可能连 `fnm` 这个命令都找不到（winget 往用户 PATH 写，已运行的进程读不到）。用全路径兜一下：
+- `fnm` 这个命令本身找不到时（Windows 刚装完常见）用全路径绕：
 
 ```bash
 "$LOCALAPPDATA/Microsoft/WinGet/Links/fnm.exe" install 18
 ```
 
-PowerShell 用户把第 3 步换成 `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression`。
+- PowerShell 用 `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression`。
 
-**建议顺手固定版本**：在工作目录放一个 `.node-version`，内容就是 `18`。装了 `--use-on-cd` 的 shell 一进目录自动切 18，也不怕被别的版本串掉。
+**建议顺手固定版本**：工作目录放一个 `.node-version`，内容就是 `18`。注意只有 `--use-on-cd` 才有一进目录自动切换的效果，而 macOS 安装脚本默认写的是 `fnm env --shell zsh`（没带 `--use-on-cd`），想要自动切换就自己把那行补上。
 
 ```bash
 echo 18 > .node-version
 ```
 
-macOS：`brew install fnm`，后面完全一样。
-
 **什么时候转人工**（命中任一条就停手，别再硬试）：
 
-- 没有 winget / brew，或者报源连接、权限错误
+- 没有 winget / brew，或安装脚本报网络、权限错误
 - `fnm install 18` 下载中断、解压校验失败
 - 装完 `fnm exec --using=18 node -v` 还不是 18.x
 
-转人工要说清三件事，不要只说「你去装一下 Node」：18 已不在 nodejs.org 首页推荐位，让用户去 https://nodejs.org/dist/latest-v18.x/ 拿 Windows 安装包（或从 https://nodejs.org/zh-cn/download 页面往下翻「以往的版本」）；安装向导里 **Add to PATH 必须勾上**；装完回来告诉我。装完可能要重开终端甚至重启电脑才认 PATH。
+国内网络两条兜底：
+
+```bash
+# 安装脚本拉不下来（fnm.vercel.app 在国内经常被拦）→ 有 Homebrew 就直接装
+brew install fnm        # 注意：这条路不会自动写 shell 配置，仍要自己 eval
+
+# Node 包下载慢/断 → 换镜像
+FNM_NODE_DIST_MIRROR=https://npmmirror.com/mirrors/node/ fnm install 18
+```
+
+真要放弃 fnm 让用户手动装，说清三件事，别只说「你去装一下 Node」：18 已不在 nodejs.org 首页推荐位，Windows 去 https://nodejs.org/dist/latest-v18.x/ 拿安装包，macOS 拿 `.pkg`；Windows 安装向导里 **Add to PATH 必须勾上**；装完回来告诉我。
 
 ![Node.js 安装向导里 Add to PATH 的位置](../assets/images/node-path.png)
 
@@ -116,10 +125,11 @@ ls -A                              # 空的，或只有隐藏文件、.node-vers
 ## 卡住了
 
 - `node -v` 找不到 → 九成是没带 fnm 的环境，不是没装。先 `fnm exec --using=18 node -v` 复核；通了就把 `eval "$(fnm env --shell bash)"` 补到命令前面，别急着让用户重装。
-- `fnm` 本身找不到 → 用全路径 `"$LOCALAPPDATA/Microsoft/WinGet/Links/fnm.exe"`，或重开终端。
+- `fnm` 本身找不到 → Windows 用全路径 `"$LOCALAPPDATA/Microsoft/WinGet/Links/fnm.exe"` 或重开终端；macOS 先 `source ~/.zshrc`（bash 是 `~/.profile`），配置里没那段就手动补 `eval "$(fnm env --shell zsh)"`。
 - `fnm install 18` 卡住或超时 → Node 官方包在境外，换镜像重试：`FNM_NODE_DIST_MIRROR=https://npmmirror.com/mirrors/node/ fnm install 18`。
+- `curl -o- https://fnm.vercel.app/install | bash` 报连接失败/502 → 国内常被拦。macOS 有 Homebrew 就 `brew install fnm`，然后自己往 `~/.zshrc` 加 `eval "$(fnm env --shell zsh)"`；没有 brew 就转人工装官方 `.pkg`，别反复重试。
 - 机器上装了 nvm/nvm4w 或另一个 Node → 别去动它，也不用卸。fnm 自带版本隔离，`fnm exec --using=18` 就是 18；`progress.md` 里写清楚实际用的是哪份。
-- 用户嫌每次要 eval 麻烦 → 把 `eval "$(fnm env --use-on-cd --shell bash)"` 写进 `~/.bashrc`（PowerShell 写 `$PROFILE`），或干脆装官方 MSI 把 PATH 写死；两条路都行，别为此重装一整天。
+- 用户嫌每次要 eval 麻烦 → 把 `eval "$(fnm env --use-on-cd --shell bash)"` 写进 `~/.bashrc`（macOS zsh 写进 `~/.zshrc`，PowerShell 写 `$PROFILE`），或干脆装官方安装包把 PATH 写死；两条路都行，别为此重装一整天。
 - 用户坚持已经装过但版本不对 → 让他在终端跑 `node -v` 并把原样输出发来，不要替他猜。
 - 目录里能看到 `zhongdamaopu-main` 之类的旧文件夹 → 是之前下载的 master 包，让用户确认后清掉，代码在第 6 步重新下正式版。
 - 用户坚持用中文路径 → 说明会因为 npm/cpt 报错，建议换 `D:\maopu`；用户仍坚持就先继续，出错时按路径问题排查。
