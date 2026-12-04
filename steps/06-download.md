@@ -35,13 +35,29 @@ ls
 
 必须能直接看到 `miniprogram/`、`functionsCloud/`、`package.json`、`maintenance/`。看到的是单独一个文件夹就说明没挪平，继续挪。
 
-**4. 放好 cpt**
+**4. 下 cpt**
 
-从支付宝云官方文档站（[opendocs.alipay.com](https://opendocs.alipay.com/) 搜 CloudPiloT）下载 Windows 版命令行工具，解压出 `cpt.exe`，放到工作目录根下。校验：
+官方地址直接下，不要去文档站里翻附件。文档：[opendocs.alipay.com/cloud/089gvu](https://opendocs.alipay.com/cloud/089gvu?pathHash=8a71507d)
 
 ```bash
-./cpt.exe --version
+# Windows
+curl -L -o cpt.exe https://public-hz.oss.cloudrun.cloudbaseapp.cn/cpt/windows_amd64/cpt.exe
+
+# macOS（Apple 芯片用 darwin_arm64，Intel 用 darwin_amd64）
+curl -L -o cpt https://public-hz.oss.cloudrun.cloudbaseapp.cn/cpt/darwin_arm64/cpt
+chmod +x cpt
 ```
+
+放到工作目录根下，校验：
+
+```bash
+./cpt.exe --version    # Windows
+./cpt --version        # macOS
+```
+
+Windows 版约 28 MB，下下来的文件明显偏小（几百 KB）就是被网关拦了、拿回了错误页，重下并核对大小。
+
+**cpt 是单个可执行文件，不是安装包**：不需要运行安装程序，也没有 PATH 概念，放根目录跑 `./cpt.exe` 即可。第 9 步登录、第 17 步部署导入函数都靠它。
 
 **5. 装依赖**
 
@@ -76,7 +92,7 @@ node <skill目录>/scripts/upload-cos.mjs
 
 - [ ] 代码来自 Releases 最新正式版，版本号 `v` 开头，不是 master
 - [ ] 工作目录根下直接能看到 `miniprogram`、`functionsCloud`、`package.json`
-- [ ] `cpt.exe` 在工作目录根下，`--version` 有输出
+- [ ] `cpt.exe`（macOS 为 `cpt`）在工作目录根下，`--version` 有输出
 - [ ] `npm install` 成功，没有红色报错
 - [ ] COS 桶里有 `系统/` 目录，图片数量对得上
 
@@ -85,5 +101,5 @@ node <skill目录>/scripts/upload-cos.mjs
 - GitHub 下载超时 → 换 Gitee 发行版页；仍不行就让用户用浏览器下载好 zip 放进工作目录，AI 负责解压。
 - 解压后中文文件名乱码 → 用 PowerShell 的 `Expand-Archive` 或 7-Zip 重新解压，不要在 Git Bash 里用 `unzip` 处理带中文的资源目录。
 - `npm install` 报证书错误 → 设置 `npm config set strict-ssl false` 只能临时用，优先换 npmmirror 源。
-- cpt 下载页找不到 → 让用户在 opendocs.alipay.com 搜「CloudPiloT」，不要从第三方站点下。
+- cpt 下不下来 → 先用文档页 https://opendocs.alipay.com/cloud/089gvu 核对最新地址（路径规律是 `<主机>/cpt/<windows_amd64|darwin_arm64|darwin_amd64|linux_amd64>/cpt`）；仍不行让用户用浏览器下好放进工作目录。不要从第三方站点下。
 - COS 上传 403 → 密钥和桶不匹配，或密钥没有 COS 权限；确认 SecretId/Key 是同一个账号下生成的。

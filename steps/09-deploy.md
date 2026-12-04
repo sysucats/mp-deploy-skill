@@ -64,7 +64,7 @@ npm run deploy
 
 - 提示未登录 → 先跑 `npm run login -- cpt.key`，再看 `Login Success`。
 - `获取输入信息失败：Incorrect function` → 非交互环境触发了交互式询问。确认 `cloudbaserc.json` 里两个函数的 `runtime` 是 `nodejs18`，或手动加 `--create` 在本地终端跑一次。
-- 报找不到 cpt → `cpt.exe` 不在项目根目录，回第 6 步。
+- 报找不到 cpt → `cpt.exe`（macOS 为 `cpt`）不在项目根目录，或没加 `./` 前缀，回第 6 步。
 - 登录报 key 格式错误 → `cpt.key` 存成了 `.txt`，或私钥被截断，或 `appId` 填成了小程序 AppID（这里要 CPT 的 APPID，`2021` 开头）。
 - 部署成功但接口 500 → 看第 10 步环境变量是否配齐。
 - 想更新代码 → 重跑 `npm run deploy` 即可，初始数据不会重复写入。
