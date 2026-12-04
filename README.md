@@ -65,7 +65,7 @@ mp-deploy-skill/
 │   ├── message-templates.md # 订阅消息模板
 │   ├── cos-storage.md    # 腾讯云 COS：建桶、传图、环境变量、换桶排查
 │   └── update.md         # 版本更新
-├── steps/                # 首次部署的 16 个步骤，一步一个文件
+├── steps/                # 首次部署的 16 步（01–16）+ 从旧环境搬数据的 17，一步一个文件
 ├── references/
 │   ├── values.md         # 13 项值：从哪拿、什么格式、落到哪
 │   ├── project-facts.md  # 仓库、目录、命令、函数、触发器、索引、订阅消息字段

@@ -81,10 +81,14 @@ def check_steps(skill_text):
         if "## 完成标准" not in body:
             fail(f"{s.name} 缺少「完成标准」小节")
     index = (ROOT / "flows" / "first-deploy.md").read_text(encoding="utf-8")
-    listed = set(re.findall(r"`steps/(\d{2}-[^`]+\.md)`", index))
+    refs = set(re.findall(r"steps/(\d{2}-[^`\s]+\.md)", index + skill_text))
+    for f in (ROOT / "flows").glob("*.md"):
+        refs |= set(re.findall(r"steps/(\d{2}-[^`\s]+\.md)", f.read_text(encoding="utf-8")))
     actual = {s.name for s in steps}
-    if listed != actual:
-        fail(f"flows/first-deploy.md 的步骤索引与 steps/ 不一致：多 {sorted(listed - actual)}，少 {sorted(actual - listed)}")
+    if refs - actual:
+        fail(f"引用了不存在的步骤文件：{sorted(refs - actual)}")
+    if actual - refs:
+        fail(f"这些步骤没有任何入口引用（SKILL.md / flows 都没挂）：{sorted(actual - refs)}")
     return len(steps)
 
 

@@ -5,11 +5,25 @@
 
 完整流程在仓库的 `maintenance/migrate/README.md`，这里只列会踩到的点和顺序。
 
+## 从 EMAS 导出备份
+
+旧库在支付宝云 EMAS 上的，不用自己 mongodump，控制台能直接下载：
+
+1. 进 [支付宝云 EMAS 控制台](https://open.alipay.com/develop/manage)，选中旧空间 → 左侧 **云数据库**。
+2. 切到 **备份** 标签页。
+3. 点右上角 **下载备份**，选可下载备份时间点（列表里选最近的、数据齐的那个）。
+4. 弹窗右侧「待下载集合」里勾选集合。**这个列表有滚动条，滚到底把集合全部勾上**——只勾看得见的那几个，用户、照片、徽章就全丢了。
+5. 点 **下载备份**，得到一个 `xxxxxxxx.tar.gz`。
+
+把那个 tar.gz 交给 AI，后面第 1 步起由 AI 解包、导入、校验。
+
+![云数据库 → 备份 → 下载备份：右侧勾选集合时注意滚动条，要全选](../assets/images/emas-backup.png)
+
 ## 前提
 
-用户手里得有一份 mongodump（通常是一批 `*.bson.gz` + `*.metadata.json.gz`）。
+用户手里得有一份备份，两种来源都行：上面导出的 `tar.gz`，或者一批现成的 `*.bson.gz` + `*.metadata.json.gz`。
 
-拿不到 dump 就没法搬历史照片、用户和徽章——这些不是配置，是从零积不出来的。
+拿不到备份就没法搬历史照片、用户和徽章——这些不是配置，是从零积不出来的。
 
 ## 顺序
 
@@ -61,6 +75,15 @@
    cpt cloudbase fn remove migrate -e <环境名>
    node maintenance/scripts/typecheck.mjs
    ```
+
+## 完成标准
+
+- [ ] `--plan` 的输出给用户看过，要清哪些集合双方确认过
+- [ ] 导入跑完，终端出现「全部一致」与「日期字段已还原为 Date」
+- [ ] `timeTrigger` 带 `{"force_rank": true}` 试运行过，榜单有数
+- [ ] `migrate` 函数已 `fn remove` 删掉，写入口关闭
+- [ ] `git status` 里看不到 `data-migration/`
+- [ ] `progress.md` 记下导入结果和遗留问题
 
 ## 别做的事
 
