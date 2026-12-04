@@ -14,7 +14,7 @@
 
 用户不说，就按 `D:\maopu`（macOS 用 `~/maopu`）建议，别自己挑路径。
 
-### 2. 装 Node.js 18（自己先装）
+### 2. 装 Node.js 18（用 fnm，自己先装）
 
 先看现有版本，已经是 `v18.x` 就直接跳过，别重复装：
 
@@ -22,25 +22,63 @@
 node -v
 ```
 
-不是 18 就自己装，别先问用户：
+不是 18 就用 **fnm** 装。fnm 是 Node 官方的版本管理器，装完不往系统 PATH 里塞 node、不需要管理员权限，也不会跟机器上已有的 Node/nvm 抢版本——后面每条命令都能明确指到 18。
 
 ```bash
-# Windows：winget 是 Win10 1809 以后自带
-winget install --id OpenJS.NodeJS.18 -e --silent --accept-package-agreements --accept-source-agreements
+# 1. 装 fnm 本体（winget 是 Win10 1809 以后自带）
+winget install --id Schniz.fnm -e --accept-package-agreements --accept-source-agreements
 
-# macOS：有 Homebrew 就走 brew
-brew install node@18 && brew link --force node@18
+# 2. 装 Node 18，并设成默认版本
+fnm install 18
+fnm default 18
+
+# 3. 让当前 shell 用上 fnm 管的那份 node
+eval "$(fnm env --shell bash)"
+
+# 4. 验证
+node -v    # v18.x（写作时是 v18.20.8）
+npm -v     # 10.x
 ```
 
-装完在**新开的终端**里验收 `node -v`，应为 `v18.x`，再跑 `npm -v`。当前会话的 PATH 可能还是旧的，识别不到就重开终端或重启 WorkBuddy，一般不用重启电脑。
+**fnm 有个必须知道的性质**：它不往系统 PATH 里写 node，只在你 `eval "$(fnm env …)"` 之后，把对应版本临时注入当前 shell。所以：
+
+- 新终端里 `node -v` 报 `command not found`，**不代表没装成**，缺的是那行 eval。
+- WorkBuddy 每次 Bash 调用都是**全新 shell**，上一条命令的 PATH 不会留到下一次。要用 node/npm 就得在同一行前面带上 eval：
+
+```bash
+eval "$(fnm env --shell bash)" && npm install
+```
+
+- 不想每次写 eval，就用 `fnm exec`，它自带环境，等价且更省事：
+
+```bash
+fnm exec --using=18 node -v
+fnm exec --using=18 npm install
+```
+
+- 刚装完时当前 shell 可能连 `fnm` 这个命令都找不到（winget 往用户 PATH 写，已运行的进程读不到）。用全路径兜一下：
+
+```bash
+"$LOCALAPPDATA/Microsoft/WinGet/Links/fnm.exe" install 18
+```
+
+PowerShell 用户把第 3 步换成 `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression`。
+
+**建议顺手固定版本**：在工作目录放一个 `.node-version`，内容就是 `18`。装了 `--use-on-cd` 的 shell 一进目录自动切 18，也不怕被别的版本串掉。
+
+```bash
+echo 18 > .node-version
+```
+
+macOS：`brew install fnm`，后面完全一样。
 
 **什么时候转人工**（命中任一条就停手，别再硬试）：
 
 - 没有 winget / brew，或者报源连接、权限错误
-- 装完 `node -v` 还不是 18.x（机器上有 nvm、其他版本抢 PATH）
-- 弹出 UAC 授权、用户不在旁边
+- `fnm install 18` 下载中断、解压校验失败
+- 装完 `fnm exec --using=18 node -v` 还不是 18.x
 
-转人工要说清三件事，不要只说「你去装一下 Node」：去 https://nodejs.org/zh-cn/download 选 **18 LTS**；安装向导里 **Add to PATH** 必须勾上；装完回来告诉我。装完用户可能仍需重启电脑才能让 PATH 生效。
+转人工要说清三件事，不要只说「你去装一下 Node」：18 已不在 nodejs.org 首页推荐位，让用户去 https://nodejs.org/dist/latest-v18.x/ 拿 Windows 安装包（或从 https://nodejs.org/zh-cn/download 页面往下翻「以往的版本」）；安装向导里 **Add to PATH 必须勾上**；装完回来告诉我。装完可能要重开终端甚至重启电脑才认 PATH。
 
 ![Node.js 安装向导里 Add to PATH 的位置](../assets/images/node-path.png)
 
@@ -55,10 +93,11 @@ brew install node@18 && brew link --force node@18
 ### 4. 验收（AI 做）
 
 ```bash
+eval "$(fnm env --shell bash)"     # 或每条前面加 fnm exec --using=18
 node -v                            # v18.x
-npm -v
+npm -v                             # 10.x
 pwd                                # 在工作目录
-ls -A                              # 空的，或只有隐藏文件
+ls -A                              # 空的，或只有隐藏文件、.node-version
 ```
 
 再确认微信开发者工具装上了：Windows 常见路径 `C:\Program Files (x86)\Tencent\微信web开发者工具`，macOS 在 `/Applications/wechatwebdevtools.app`。找不到说明上一步没装完，回到第 3 小节，不要自己去找破解版或绿色版。
@@ -68,16 +107,19 @@ ls -A                              # 空的，或只有隐藏文件
 ## 完成标准
 
 - [ ] 工作目录已选中，路径纯英文、无空格
-- [ ] `node -v` 输出 `v18.x`
+- [ ] `node -v` 输出 `v18.x`（装的是 fnm 那份，用 `fnm exec --using=18 node -v` 复核得到同样结果）
 - [ ] 微信开发者工具已安装
-- [ ] `progress.md` 已创建，当前步骤记为 01，并记下 Node 是「已有 / winget 装 / 用户手动装」
+- [ ] `progress.md` 已创建，当前步骤记为 01，并记下 Node 是「已有 / fnm 装 / 用户手动装」
 
-记录安装方式，是因为后面 `node` 找不到时，要先分清楚是 PATH 没生效还是压根没装。
+记录安装方式，是因为后面 `node` 找不到时，要先分清楚是 fnm 的 eval 没带上、PATH 没生效，还是压根没装。
 
 ## 卡住了
 
-- AI 装完 `node -v` 仍找不到 → 先重开终端；还不行查 `C:\Program Files\nodejs\node.exe` 是否存在，存在就是 PATH 没刷，让用户重启电脑。
-- 机器上装了 nvm/nvm4w → 别和它抢，`nvm use 18` 或 `nvm install 18`，比装官方包干净。
+- `node -v` 找不到 → 九成是没带 fnm 的环境，不是没装。先 `fnm exec --using=18 node -v` 复核；通了就把 `eval "$(fnm env --shell bash)"` 补到命令前面，别急着让用户重装。
+- `fnm` 本身找不到 → 用全路径 `"$LOCALAPPDATA/Microsoft/WinGet/Links/fnm.exe"`，或重开终端。
+- `fnm install 18` 卡住或超时 → Node 官方包在境外，换镜像重试：`FNM_NODE_DIST_MIRROR=https://npmmirror.com/mirrors/node/ fnm install 18`。
+- 机器上装了 nvm/nvm4w 或另一个 Node → 别去动它，也不用卸。fnm 自带版本隔离，`fnm exec --using=18` 就是 18；`progress.md` 里写清楚实际用的是哪份。
+- 用户嫌每次要 eval 麻烦 → 把 `eval "$(fnm env --use-on-cd --shell bash)"` 写进 `~/.bashrc`（PowerShell 写 `$PROFILE`），或干脆装官方 MSI 把 PATH 写死；两条路都行，别为此重装一整天。
 - 用户坚持已经装过但版本不对 → 让他在终端跑 `node -v` 并把原样输出发来，不要替他猜。
 - 目录里能看到 `zhongdamaopu-main` 之类的旧文件夹 → 是之前下载的 master 包，让用户确认后清掉，代码在第 6 步重新下正式版。
 - 用户坚持用中文路径 → 说明会因为 npm/cpt 报错，建议换 `D:\maopu`；用户仍坚持就先继续，出错时按路径问题排查。
