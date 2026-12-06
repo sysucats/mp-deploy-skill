@@ -8,7 +8,6 @@
 
 1. 改的是小程序包里的文件，**必须重新上传 + 提交审核 + 发布**才会在线上生效。只有 COS 里的图片是例外，同名覆盖即时生效。
 2. 改之前先备份：把 `miniprogram/config.js`、`miniprogram/app.wxss`、`miniprogram/app.json` 各复制一份，或确认用户有 git 版本控制。
-3. 不要动 `miniprogram/pages/debug/deployTip/` 下的部署自检配置，那是给部署验证用的。
 
 ## 1. 换名字和文字
 

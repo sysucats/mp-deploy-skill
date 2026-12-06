@@ -38,24 +38,26 @@
 | `npm run login -- cpt.key` | 登录支付宝云。`cpt.key` 里有两行 `appId=` / `privateKey=` 时可以省略 APPID |
 | `npm run deploy` | 复制部署配置 → 部署两个云函数 → 调 `unionOp.initData` 灌初始数据 |
 | `npm run preview` | 出预览二维码 `preview-qrcode.png`，需要 `private.<AppID>.key` |
-| `npm run upload` | 上传开发版，版本号取 `config.js` 的 `app_version`，需要上传密钥与 IP 白名单（1.20.7 起才有） |
+| `npm run upload` | 上传开发版，版本号取 `config.js` 的 `app_version`，需要上传密钥（后台的 IP 白名单要关掉，见 `flows/preview-upload.md`）（1.20.7 起才有） |
 | `node maintenance/migrate/run.mjs --plan` | 看数据导入计划（哪些集合导入/跳过/清空），完整流程见 `maintenance/migrate/README.md` |
 | `node maintenance/scripts/typecheck.mjs` | 字段类型体检：日期被写成字符串这类混类型会让范围查询静默返回 0 条 |
 
-skill 自带的 CI 脚本（不依赖仓库版本，老版本也跑得通；仓库里有对应 npm 脚本时优先用 npm 那条）：
+skill 自带的脚本（不依赖仓库版本，老版本也跑得通；仓库里有对应 npm 脚本时优先用 npm 那条）：
 
 | 命令 | 作用 |
 |---|---|
 | `node <skill>/scripts/mp-ci.mjs preview --root .` | 等价 `npm run preview` |
 | `node <skill>/scripts/mp-ci.mjs upload --root .` | 上传开发版，版本号默认取 `config.js` 的 `app_version`，备注用 `--desc` |
+| `node <skill>/scripts/cpt-pty.mjs --root . -- node maintenance/scripts/deploy.mjs` | 在伪终端里跑整条部署，自动应答首次创建云函数的提问；也可以把 `node ...` 换成 `cpt ...` 跑单条命令 |
 
-两个命令都要求：项目根 `npm install` 过（`node_modules/miniprogram-ci` 在）、根目录有 `private.<AppID>.key`、后台「小程序代码上传」的 IP 白名单已放行当前公网 IP。上传只进「开发版本」，**提交审核与发布不能自动化**。
+前两条要求：项目根 `npm install` 过（`node_modules/miniprogram-ci` 在）、根目录有 `private.<AppID>.key`、后台「小程序代码上传」的 **IP 白名单是关闭状态**。上传只进「开发版本」，**提交审核与发布不能自动化**。
 
 部署脚本的行为：
 
 - `deploy.mjs` 会先生成 `functionsCloud/unionOp/seedData.js`（初始数据必须以 JS 形式打包，cpt 只上传 `.js`）。
-- 远端没有函数时自动 `--create`；非交互环境下创建参数取自 `cloudbaserc.json` 的 `functions` 段。
-- 首次创建时若询问运行环境，选 **NODE JS 18**。
+- 远端没有函数时自动 `--create`。cpt 创建函数必须应答四个交互提问（运行环境 / 运行内存 / 函数模版类型 / 函数描述），非交互环境会直接失败并报 `获取输入信息失败：Incorrect function.`；用 `cpt-pty.mjs` 套一层即可静默走完，默认值就是 NODE JS 18 / 1 GB / 普通函数 / 空描述。
+- 新建函数默认就是 1 GB 内存（提问里的第一个选项）；超时取平台默认，实测 25 秒的函数能跑完，`initData` 不会超时，不用去控制台改。
+- **cpt 打包的是 `functionsCloud/<函数名>` 这个目录，不认 `cloudbaserc.json` 里的 `path`**。目录名和函数名不一致时，部署会显示成功但代码根本没上传（旧代码继续跑），排查这种「部署成功但没生效」先看目录名。
 - `unionOp.initData` 是幂等的：集合非空就跳过，不会重复写。返回 `{ ok: true }` 即成功。
 
 ## 要改的两个文件
@@ -160,11 +162,10 @@ const d = new Date(ts + 8 * 3600 * 1000); d.getUTCMonth(); d.getUTCDate()
 
 `new Date(y, m, d)` 这种本地构造在云端等于 UTC，不要用。
 
-## 自检页
+## 自检页（改造中，别依赖）
 
-- 页面路径：`pages/debug/deployTip/deployTip`
-- 编译模式已配在 `project.config.json`，名为「部署指引」。
-- 这一页会逐项检查环境变量、网关连通性等，全绿说明前后端通了。
+- 页面路径：`pages/debug/deployTip/deployTip`，编译模式叫「部署指引」。
+- 这一页正在退役，部署验证改为「出预览码 + 真机走主要功能」（`steps/15-run.md`）。不要再用它当验收标准，也不要在文档里指引用户打开开发者工具切这个编译模式。
 
 ## 改造成本校时会碰到的地方
 

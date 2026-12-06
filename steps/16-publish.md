@@ -12,7 +12,7 @@
 
 1. AI 改 `miniprogram/config.js` 的 `app_version`。
 2. 用户在小程序「关于页 → 页面设置」关掉这次不开放的功能（开着却跑不通是驳回主因）。
-3. AI 用 CI 上传开发版（`node <skill目录>/scripts/mp-ci.mjs upload --root .`，需要上传密钥与 IP 白名单，见 `flows/preview-upload.md`）；用户在后台「管理 → 版本管理 → 开发版本」点「提交审核」，首次要填隐私协议和服务类目（工具 → 信息查询）。
+3. AI 用 CI 上传开发版（`node <skill目录>/scripts/mp-ci.mjs upload --root .`，需要上传密钥、后台 IP 白名单要关掉，见 `flows/preview-upload.md`）；用户在后台「管理 → 版本管理 → 开发版本」点「提交审核」，首次要填隐私协议和服务类目（工具 → 信息查询）。
 4. 审核通过后点「发布」。
 
 ## 完成标准

@@ -11,13 +11,14 @@
 | 第 8 步 npm | `npm` 不是内部或外部命令 | Node.js 没装或没勾 Add to PATH，重装并重启 |
 | 第 8 步构建 | `miniprogram_npm` 没生成 | 先 `cd miniprogram && npm install`，再回根目录 `npm run build:npm` |
 | 第 9 步登录 | 提示未登录 / `Login Success` 没出现 | `cpt.key` 格式、APPID 与私钥是否配套 |
-| 第 9 步部署 | `获取输入信息失败：Incorrect function.` | 非交互环境跑 `--create`；改用 `cloudbaserc.json` 里的函数配置 |
+| 第 9 步部署 | `获取输入信息失败：Incorrect function.` | 用了裸 `cpt`/`npm run deploy`，没套伪终端。改用 `scripts/cpt-pty.mjs --root . -- node maintenance/scripts/deploy.mjs` |
+| 第 9 步部署 | 部署显示成功但代码没生效 | `functionsCloud/` 下目录名和函数名不一致，cpt 按函数名找目录，不认配置里的 `path` |
 | 第 9 步部署 | 找不到 `cpt` / `cpt.exe` | cpt 没放在项目根目录，或文件名不对 |
 | 第 10 步 | 「缺少环境变量 xxx」 | 六项没配全，或配到了单个函数上而不是「全局环境变量」 |
 | 第 11 步 | `url not in domain list` | request / uploadFile / downloadFile 三处没填全 |
 | 第 12 步 | 拍照、地图报「用户未授权」 | 隐私指引没提交，或第一部分漏了信息类型 |
 | 第 13 步 | 照片一直不显示 | 触发器没配，或表达式不对 |
-| 第 15 步 | 部署指引某一行红字 | 按红字定位到对应步骤，通常是环境变量或域名 |
+| 第 15 步 | 扫码后白屏 / 接口 500 | 环境变量缺项（第 10 步）或域名没配全（第 11 步） |
 | 第 15 步 | 扫码打不开 | 代码上传密钥文件名不对，或没上传过代码 |
 
 ## 常见问题细查

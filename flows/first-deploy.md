@@ -35,7 +35,7 @@
 | 12 申请接口权限 | `steps/12-permissions.md` | 用户 |
 | 13 配定时触发器 | `steps/13-trigger.md` | 用户 |
 | 14 建索引 | `steps/14-index.md` | 用户（可跳过） |
-| 15 跑起来 | `steps/15-run.md` | 用户点，AI 出预览码 |
+| 15 跑起来 | `steps/15-run.md` | AI 出预览码，用户扫码 |
 | 16 发布上线 | `steps/16-publish.md` | 用户 |
 
 第 12 步审核要几小时到一天，进第 4 步后就提醒用户尽早提交，不要卡在这里等。
