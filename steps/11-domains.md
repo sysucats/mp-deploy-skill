@@ -20,7 +20,7 @@ https://env-xxxxxxxxxxxx.api-hz.cloudbasefunction.cn
 
 ### 用户做
 
-1. 登录 [mp.weixin.qq.com](https://mp.weixin.qq.com/)，进「开发管理 → 开发设置 → 服务器域名」，点「修改」。
+1. 登录 `https://mp.weixin.qq.com/`，进「开发管理 → 开发设置 → 服务器域名」，点「修改」。
 2. `request 合法域名`、`uploadFile 合法域名`、`downloadFile 合法域名` 三个框都填同一个网关地址。
 3. `socket`、`udp`、`tcp` 留空。
 4. 保存，回来告诉 AI。

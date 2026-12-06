@@ -5,7 +5,7 @@ display_name_en: Maopu Deploy
 description: 猫谱（中大猫谱/笃行猫谱）小程序的部署与运维助手。触发后先让用户选要做的事，再进入对应流程：从零部署（微信小程序注册、支付宝云环境、腾讯云 COS、正式版代码下载、配置改写、npm 构建、云函数与初始数据部署、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布）；改造成本校猫谱（文字、主题色、图标、校区、徽章）；用 miniprogram-ci 出预览码、上传开发版；上传审核发布；配置订阅消息模板；版本更新与后端重新部署；用腾讯云 COS 存文件（建桶、传系统图片、配 OSS 环境变量、换桶、照片 403 排查、买资源包）；部署故障排查。当用户说「开始部署猫谱」「部署猫谱小程序」「帮我搭一个猫谱」「装个猫谱」「改造猫谱」「猫谱发布上线」「出个预览码」「上传小程序代码」「配置消息模板」「更新猫谱代码」「照片传不上去」「换成 COS 存储」时使用。
 description_zh: 把中大猫谱小程序从零部署到用户自己的账号下，或对已部署实例做维护：注册小程序、开通支付宝云与腾讯云 COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、配环境变量与域名白名单、出预览码、提审发布、配订阅消息、版本更新与故障排查。面向非开发者，命令与文件改动全部由智能体执行。
 description_en: Deploy and maintain the Zhongda Maopu WeChat mini program on a user's own accounts, covering mini program registration, Alipay Cloud and Tencent COS setup, config rewrites, npm build, cloud function deployment, preview and upload via miniprogram-ci, release, subscription templates, upgrades and troubleshooting. Commands and file edits are handled by the agent, so non-developers only click through web consoles.
-version: 1.3.0
+version: 1.4.0
 author: Zing22
 license: MPL-2.0
 examples_zh:
@@ -26,7 +26,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, WebFetch
 | 选项 | 适用情况 | 入口 |
 |---|---|---|
 | 1. 首次部署 | 还没部署过猫谱，从零开始 | `flows/first-deploy.md` |
-| 2. 改造成本校猫谱 | 已经能跑，要换文字、主题色、图标、校区 | `flows/customize.md` |
+| 2. 改造成本校猫谱 | 已经能跑，要换文字、主题色、图标、校区、水印名字 | `flows/customize.md` |
 | 3. 预览与上传开发版 | 想扫码看效果，或把代码传到微信后台 | `flows/preview-upload.md` |
 | 4. 发布上线 | 代码上传了，要提交审核、发布 | `flows/publish.md` |
 | 5. 配置消息模板 | 发布后收不到微信通知，或提示「订阅错误」 | `flows/message-templates.md` |
@@ -66,10 +66,17 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, WebFetch
 10. **改代码前先备份。** 个性化修改、版本更新都涉及改文件，先复制一份原文件或让用户确认已在版本控制里，再动手。
 11. **装依赖先自己上。** Node.js、npm 全局包、cpt CLI 这类有命令行安装路径的，自己装、自己验版本；装不动才交给用户，并说清卡在哪一步、他只要点哪几下。只有必须扫码、必须点图形向导、必须进后台点按钮的，才一开始就交给用户。别图省事直接甩一句「你去装一下 Node」。Node 统一用 fnm 装（见第 1 步），而 fnm 不写系统 PATH——**每条 node/npm 命令前面都要带环境**：`eval "$(fnm env --shell bash)" && <命令>`（macOS 用 `--shell zsh`），或直接 `fnm exec --using=18 <命令>`。WorkBuddy 每次 Bash 调用都是新 shell 且非交互，不读 `.zshrc`/`.bashrc`/`.profile`，上一条命令的 PATH 不会留到下一次。
 12. **云函数创建不找用户开终端。** 首次部署时远端没有函数，cpt 会弹一串交互提问（运行环境 / 内存规格 / 模板类型 / 描述），非交互环境直接报 `获取输入信息失败：Incorrect function.`。这时不要让用户自己开终端敲命令，用 skill 自带的伪终端包装：`node <skill目录>/scripts/cpt-pty.mjs --root . -- node maintenance/scripts/deploy.mjs`，脚本自动回车取默认值，一路静默建完。只有 `node-pty` 装不上（脚本会自己试一次）才把这条退路交给用户。
+13. **网址一律走用户的浏览器打开。** 聊天里的可点链接会落到客户端的内置浏览器里，那是独立的 profile，没有用户的登录态，开腾讯云、微信后台这类页面必然掉登录。所以本包里的后台地址都写成行内代码，发出去时也保持这个样子：**不改成 markdown 链接，不发裸 URL**。要用户打开时，先替他用系统默认浏览器打开：
+
+    ```bash
+    node <skill目录>/scripts/open-url.mjs https://mp.weixin.qq.com/
+    ```
+
+    一次可以给多个地址。脚本返回非 0 才把地址以行内代码原样发给他，让他自己粘进浏览器。链接打开方式的偏好是用户客户端的设置，不要去改，也不要让用户去改。
 
 ## 图片怎么用
 
-文中示意图一律是完整 URL，前缀固定 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/`。**包里不含图片文件**，不要去 Read 或 ViewImage 什么本地路径，会扑空。需要用户看图时，把那一行的链接原样发给他，让他点开看；图只是辅助，不必等他看完再继续。链接打不开就退回纯文字说明，不要说图里有什么内容——你没看过图，别编。
+文中示意图一律是完整 URL，前缀固定 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/`。**包里不含图片文件**，不要去 Read 或 ViewImage 什么本地路径，会扑空。需要用户看图时，用 `node <skill目录>/scripts/open-url.mjs <图片地址>` 在他浏览器里打开（和后台地址同一套做法，见硬规则 13），图只是辅助，不必等他看完再继续。脚本打不开就把地址写成行内代码发给他。地址失效就说清缺了哪张、按文字继续，不要说图里有什么内容——你没看过图，别编。
 
 ## 参考文件
 

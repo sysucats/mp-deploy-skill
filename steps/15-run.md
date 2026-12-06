@@ -6,6 +6,8 @@
 
 手机上能打开小程序并且主要功能正常，确认前后端接通了。
 
+> 第 12 步的隐私指引还在审核时，扫码后一调拍照、相册、定位就报 `xxx:fail api scope is not declared in the privacy agreement`（errno 112）。这是等审核的正常状态，不是代码问题：别停在这一步反复试，让用户用微信开发者工具打开项目，先做 `flows/customize.md` 的个性化调整，过审后再回来验主要功能。
+
 ## 操作
 
 ### AI 做
@@ -40,6 +42,7 @@ node <skill目录>/scripts/mp-ci.mjs preview --root .   # 兜底
 
 | 现象 | 先查哪里 |
 |---|---|
+| 报 `api scope is not declared in the privacy agreement`（errno 112） | 第 12 步隐私指引还没过审。转去做 `flows/customize.md`，过审后再回来；已过审仍报同一个错，重启开发者工具或清一次微信缓存 |
 | 扫码后白屏 | 第 9 步函数是否部署成功、第 10 步环境变量是否齐 |
 | 提示接口错误 / 500 | 同上；日志在支付宝云控制台的函数日志里 |
 | 图片显示不出来 | 第 5 步 COS 配置、第 10 步 OSS 环境变量、第 11 步域名白名单 |

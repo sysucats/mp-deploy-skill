@@ -21,7 +21,7 @@ curl -sS "https://api.github.com/repos/sysucats/zhongdamaopu/releases?per_page=3
   | grep -E '"tag_name"|"prerelease"'
 ```
 
-第一条就是最新的，`"prerelease": true` 表示预览版。也可以直接看页面：<https://github.com/sysucats/zhongdamaopu/releases>
+第一条就是最新的，`"prerelease": true` 表示预览版。也可以直接看页面：`https://github.com/sysucats/zhongdamaopu/releases`
 
 GitHub 连不上就换 Gitee，同一份发行版，tag 一致：
 
@@ -66,7 +66,7 @@ ls
 
 **4. 下 cpt**
 
-官方地址直接下，不要去文档站里翻附件。文档：[opendocs.alipay.com/cloud/089gvu](https://opendocs.alipay.com/cloud/089gvu?pathHash=8a71507d)
+官方地址直接下，不要去文档站里翻附件。文档：`https://opendocs.alipay.com/cloud/089gvu?pathHash=8a71507d`
 
 ```bash
 # Windows
@@ -133,5 +133,5 @@ node <skill目录>/scripts/upload-cos.mjs
 - GitHub API 报 `rate limit`/403 → 匿名调用每小时 60 次，等一会儿或直接打开 releases 页面看第一条 tag，一样能拿到版本号。
 - 解压后中文文件名乱码 → 用 PowerShell 的 `Expand-Archive` 或 7-Zip 重新解压，不要在 Git Bash 里用 `unzip` 处理带中文的资源目录。
 - `npm install` 报证书错误 → 设置 `npm config set strict-ssl false` 只能临时用，优先换 npmmirror 源。
-- cpt 下不下来 → 先用文档页 https://opendocs.alipay.com/cloud/089gvu 核对最新地址（路径规律是 `<主机>/cpt/<windows_amd64|darwin_arm64|darwin_amd64|linux_amd64>/cpt`）；仍不行让用户用浏览器下好放进工作目录。不要从第三方站点下。
+- cpt 下不下来 → 先用文档页 `https://opendocs.alipay.com/cloud/089gvu` 核对最新地址（路径规律是 `<主机>/cpt/<windows_amd64|darwin_arm64|darwin_amd64|linux_amd64>/cpt`）；仍不行让用户用浏览器下好放进工作目录。不要从第三方站点下。
 - COS 上传 403 → 密钥和桶不匹配，或密钥没有 COS 权限；确认 SecretId/Key 是同一个账号下生成的。

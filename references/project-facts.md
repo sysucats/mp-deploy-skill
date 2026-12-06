@@ -4,9 +4,9 @@
 
 ## 仓库与版本
 
-- 主仓库：https://github.com/sysucats/zhongdamaopu
-- Gitee 镜像：https://gitee.com/sysucats/zhongdamaopu
-- 发布版下载页：https://github.com/sysucats/zhongdamaopu/releases
+- 主仓库：`https://github.com/sysucats/zhongdamaopu`
+- Gitee 镜像：`https://gitee.com/sysucats/zhongdamaopu`
+- 发布版下载页：`https://github.com/sysucats/zhongdamaopu/releases`
 - 只用 Releases 列表**第一条**的 Source code(zip)——最新那条经常是**预览版**（当前 v2.0.1 即 `prerelease`）。`releases/latest` 会跳过预览版，拿到的是 v1 旧架构，别用。master 是开发中的代码，随时可能跑不起来。
 - Gitee 发行版与 GitHub 同步到同一个 tag（含 v2.0.1 预览版），可作下载兜底：源码包 `https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip`。**列版本必须带 `direction=desc`**，该接口默认正序，不加会返回 2022 年的 v1.8.x。
 - v2 是支付宝云架构（`functionsCloud/`、`cloudbaserc.example.json`），v1 是旧 EMAS 架构（`functionsEMAS/`、根目录 `initStorage/`）。本技能的步骤全部按 v2 写。
@@ -102,6 +102,19 @@ module.exports = {
 - 少一项会直接报「缺少环境变量」，不会静默降级。
 - 环境名固定 `maopu`，`cloudbaserc.json` 的 `env` 与它一致。
 
+## 照片水印
+
+照片右下角水印是 `<小程序名>@<上传者昵称>`，两条链路各取各的名字：
+
+| 链路 | 位置 | 名字来源 |
+|---|---|---|
+| 小程序「照片处理」手动处理 | `miniprogram/pages/manage/imProcess/imProcess.js` 的 `watermark()` | `miniprogram/config.js` 的 `text.app_name` |
+| 后端定时任务自动处理 | `functionsCloud/timeTrigger/photoProcess.js` 的 `renderWatermark()` / `loadAppName()` | 数据库 `setting/pages` 的 `app_name`；取不到就兜底写死 `'笃行猫谱'` |
+
+- 初始数据（`maintenance/initDatabase/setting.json`）的 `setting/pages` **没有** `app_name` 字段，小程序「页面配置」也没有这一项，所以后端水印实际永远走兜底。
+- 改校名必须同时改 `loadAppName()` 里两处 `'笃行猫谱'` 并重新部署 `timeTrigger`；只改前端会出现「手动处理的照片是新名、自动处理的还是旧名」。
+- 只影响之后处理的照片，已有照片的水印不变。
+
 ## 定时触发器
 
 - 挂在 `timeTrigger` 函数上。
@@ -179,6 +192,7 @@ const d = new Date(ts + 8 * 3600 * 1000); d.getUTCMonth(); d.getUTCDate()
 | 校区与区域 | 小程序「关于页 → 校区/区域/花色」 | 数据存在数据库，不在代码里 |
 | 徽章 | 小程序「关于页 → 徽章管理」 | 可不配全等级 |
 | 页面功能开关 | 小程序「关于页 → 页面设置」 | 送审前关掉跑不通的功能 |
+| 照片水印名字 | 见上节「照片水印」：`config.js` 的 `text.app_name` + `photoProcess.js` 两处兜底 | 后端那处不动，自动处理的照片水印不会变；改完要重新部署 `timeTrigger` |
 
 ## 订阅消息模板
 

@@ -17,6 +17,7 @@
 | 第 10 步 | 「缺少环境变量 xxx」 | 六项没配全，或配到了单个函数上而不是「全局环境变量」 |
 | 第 11 步 | `url not in domain list` | request / uploadFile / downloadFile 三处没填全 |
 | 第 12 步 | 拍照、地图报「用户未授权」 | 隐私指引没提交，或第一部分漏了信息类型 |
+| 第 12 步 | `api scope is not declared in the privacy agreement`（errno 112） | 隐私指引还在审核。别在预览上反复试、也别改代码绕过，转做 `flows/customize.md`，过审后再验 |
 | 第 13 步 | 照片一直不显示 | 触发器没配，或表达式不对 |
 | 第 15 步 | 扫码后白屏 / 接口 500 | 环境变量缺项（第 10 步）或域名没配全（第 11 步） |
 | 第 15 步 | 扫码打不开 | 代码上传密钥文件名不对，或没上传过代码 |
@@ -65,7 +66,7 @@ COS 四项（桶名、地域域名、SecretId、SecretKey）填错，或桶权�
 
 ![控制台提示不在合法域名列表](../assets/images/err-domain-console.png)
 
-1. 后台 <https://mp.weixin.qq.com> → 开发管理 → 开发设置 → 服务器域名，把缺的那条加到**对应的**列表里。
+1. 后台 `https://mp.weixin.qq.com` → 开发管理 → 开发设置 → 服务器域名，把缺的那条加到**对应的**列表里。
 2. 回开发者工具：右上角「详情」→「项目配置」→ 域名信息，点右边的刷新按钮，再编译。
 
 ![详情-项目配置-刷新域名信息](../assets/images/err-domain-refresh.png)

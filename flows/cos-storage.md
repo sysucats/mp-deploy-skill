@@ -18,7 +18,7 @@
 
 **用户做**：
 
-1. 打开 [API 密钥管理](https://console.cloud.tencent.com/cam/capi)，用微信或 QQ 登录腾讯云（没账号会先让你注册并实名认证，个人认证即可）。
+1. 打开 API 密钥管理（`https://console.cloud.tencent.com/cam/capi`），用微信或 QQ 登录腾讯云（没账号会先让你注册并实名认证，个人认证即可）。
 2. 点「新建密钥」，页面上会多出一行，记下 **SecretId**（`AKID` 开头）和 **SecretKey**。
 
 ![API 密钥管理页，红框里是 SecretId 与 SecretKey](../assets/images/cos-keys.png)
@@ -31,7 +31,7 @@ SecretKey 只在创建时能完整看到，关了页面就只能重建。拿到�
 
 **用户做**：
 
-1. 打开 [新建存储桶](https://console.cloud.tencent.com/cos/bucket?action=create)。
+1. 打开新建存储桶（`https://console.cloud.tencent.com/cos/bucket?action=create`）。
 2. 名称填 **`maopu`**，控制台会自动补上你的 APPID，最终是 `maopu-1251740905` 这种形状。
 3. 地域选离你近的，比如广州。
 4. 访问权限选 **私有读写**。
@@ -66,7 +66,7 @@ node <skill目录>/scripts/upload-cos.mjs
 
 **用户做**：这是从 EMAS 版迁过来最容易踩错的一处。EMAS 版是改云数据库里的 `app_secret` 记录，**支付宝云版没有这一步，全部走环境变量**。
 
-1. 登录 [cloud.alipay.com](https://cloud.alipay.com/)，进小程序云开发控制台，左侧「**环境管理 → 环境概览**」。
+1. 登录 `https://cloud.alipay.com/`，进小程序云开发控制台，左侧「**环境管理 → 环境概览**」。
 2. 拉到页面最底部，在「**全局环境变量**」区块点「+ 添加」（不是「函数服务」里某个函数自己的环境变量）。
 3. 补上这四项，变量名一个字母都不能错：
 
@@ -93,7 +93,7 @@ node <skill目录>/scripts/upload-cos.mjs
 
 ## 6. 把 COS 域名加进微信白名单
 
-**用户做**：登录 [mp.weixin.qq.com](https://mp.weixin.qq.com/) →「开发管理 → 开发设置 → 服务器域名」→ 修改，在 **uploadFile 合法域名** 和 **downloadFile 合法域名** 两个框里，各追加两条：
+**用户做**：登录 `https://mp.weixin.qq.com/` →「开发管理 → 开发设置 → 服务器域名」→ 修改，在 **uploadFile 合法域名** 和 **downloadFile 合法域名** 两个框里，各追加两条：
 
 ```
 https://maopu-1311797021.cos.ap-guangzhou.myqcloud.com
@@ -120,7 +120,7 @@ https://cos.ap-guangzhou.myqcloud.com
 
 不买也能用，按量计费会贵不少。买资源包每月 5 元以内。
 
-**用户做**：打开 [COS 资源包购买](https://buy.cloud.tencent.com/cos?packageType=std)，分三次买，计费项分别是 **存储容量**、**流量**、**读写请求**。刚开始部署就买 10GB / 1 个月，最便宜的档。
+**用户做**：打开 COS 资源包购买（`https://buy.cloud.tencent.com/cos?packageType=std`），分三次买，计费项分别是 **存储容量**、**流量**、**读写请求**。刚开始部署就买 10GB / 1 个月，最便宜的档。
 
 ![计费项分类：存储容量、流量、读写请求](../assets/images/cos-package.png)
 

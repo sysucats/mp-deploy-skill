@@ -12,7 +12,7 @@
 
 ### 用户做
 
-1. 登录 [cloud.alipay.com](https://cloud.alipay.com/)，打开 **timeTrigger** 函数，进「触发器 → 新建」。
+1. 登录 `https://cloud.alipay.com/`，打开 **timeTrigger** 函数，进「触发器 → 新建」。
 2. 触发周期填：
 
 ```

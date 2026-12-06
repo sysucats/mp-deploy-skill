@@ -9,7 +9,7 @@
 | 用户想干什么 | 入口 | 内容 |
 |---|---|---|
 | 从零部署一份 | `flows/first-deploy.md` | 16 步：注册小程序、支付宝云、COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布 |
-| 改成本校的猫谱 | `flows/customize.md` | 换名字文案、主题色、图标、校区、第一只猫、徽章 |
+| 改成本校的猫谱 | `flows/customize.md` | 换名字文案、主题色、图标、校区、第一只猫、徽章，以及照片水印上的名字（含后端云函数兜底） |
 | 出预览码 / 上传开发版 | `flows/preview-upload.md` | 上传密钥（IP 白名单要关掉）、`miniprogram-ci` 出码与上传、去后台提审 |
 | 发布上线 | `flows/publish.md` | 版本号、关功能、上传、隐私协议、服务类目、提交审核、被拒对策 |
 | 配置消息模板 | `flows/message-templates.md` | 四个订阅消息模板的选用、字段核对、小程序端填写 |
@@ -75,6 +75,7 @@ mp-deploy-skill/
 │   ├── upload-cos.mjs    # 把系统图片传到 COS
 │   ├── mp-ci.mjs         # 出预览码、上传开发版（miniprogram-ci）
 │   ├── cpt-pty.mjs       # 伪终端里跑 cpt，自动应答首次创建云函数的提问
+│   ├── open-url.mjs      # 用系统默认浏览器打开后台地址
 │   └── pack.py           # 校验并打包
 └── dist/                 # 打包产物，不入库
 ```
@@ -85,6 +86,7 @@ mp-deploy-skill/
 - **改某个场景**：改 `flows/*.md`。首次部署的步骤索引写在 `flows/first-deploy.md`，加步骤要同时改那里。
 - **加减任务入口**：改 `SKILL.md` 顶部的任务菜单表；`scripts/pack.py` 会校验 `flows/` 下每个文件都被 SKILL.md 引用，漏挂会报错。
 - **换示意图**：把图片放进 `assets/images/`，在文件里用 `![说明](../assets/images/文件名.png)` 引用。打包脚本会检查引用是否存在。
+- **写后台地址**：`steps/` 与 `flows/` 里的控制台、后台地址一律写成行内代码（如 `` `https://mp.weixin.qq.com/` ``），不要写成 markdown 链接。智能体据此用 `scripts/open-url.mjs` 在用户自己的浏览器里打开，避免页面落进客户端内置浏览器丢登录态。**新增步骤时不要破坏这个约定。**
 - **改项目事实**（新增环境变量、改命令、改触发器表达式、订阅消息字段）：改 `references/project-facts.md`，步骤与流程文件里尽量不重复写。
 - **新增报错案例**：加到 `references/troubleshooting.md` 对应的阶段。
 
@@ -96,7 +98,7 @@ python scripts/pack.py
 
 它会校验 frontmatter（含开放平台必填字段与未知字段）、图片引用、流程入口、步骤索引，然后生成 `dist/mp-deploy-skill.zip`。打包只收 `SKILL.md` + `flows/` + `steps/` + `references/` + `scripts/` 里的文本文件，`README.md`、`LICENSE`、`.gitignore`、`assets/images/` 一律不入包；协议通过 frontmatter 的 `license: MPL-2.0` 与本仓库地址声明。
 
-**图片不进包**：开放平台禁止上传二进制文件（`.png` 会被跳过），所以 `assets/images/` 不打包；包内所有图片引用在打包时改写成 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`，由智能体直接发给用户点开。仓库里仍用相对路径，本地预览和 GitHub/Gitee 页面照常显示。**换图必须同步推送到远端仓库，否则包里的链接会 404。**
+**图片不进包**：开放平台禁止上传二进制文件（`.png` 会被跳过），所以 `assets/images/` 不打包；包内所有图片引用在打包时改写成 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`，由智能体用系统默认浏览器打开给用户看。仓库里仍用相对路径，本地预览和 GitHub/Gitee 页面照常显示。**换图必须同步推送到远端仓库，否则包里的链接会 404。**
 
 ## 与主仓库的关系
 

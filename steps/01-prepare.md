@@ -87,7 +87,7 @@ brew install fnm        # 注意：这条路不会自动写 shell 配置，仍�
 FNM_NODE_DIST_MIRROR=https://npmmirror.com/mirrors/node/ fnm install 18
 ```
 
-真要放弃 fnm 让用户手动装，说清三件事，别只说「你去装一下 Node」：18 已不在 nodejs.org 首页推荐位，Windows 去 https://nodejs.org/dist/latest-v18.x/ 拿安装包，macOS 拿 `.pkg`；Windows 安装向导里 **Add to PATH 必须勾上**；装完回来告诉我。
+真要放弃 fnm 让用户手动装，说清三件事，别只说「你去装一下 Node」：18 已不在 nodejs.org 首页推荐位，Windows 去 `https://nodejs.org/dist/latest-v18.x/` 拿安装包，macOS 拿 `.pkg`；Windows 安装向导里 **Add to PATH 必须勾上**；装完回来告诉我。
 
 ![Node.js 安装向导里 Add to PATH 的位置](../assets/images/node-path.png)
 
@@ -95,7 +95,7 @@ FNM_NODE_DIST_MIRROR=https://npmmirror.com/mirrors/node/ fnm install 18
 
 预览、上传都由 CI 跑，装不装不影响部署；只有用户想自己在电脑上看界面、断点调试时才需要。要装就按下面来，这个没有可靠的静默安装参数，别去试 `/S` 之类参数，装出半残状态更麻烦。改成半自动：
 
-1. 从 [下载页](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html) 取 Windows 稳定版安装包地址，下载到工作目录以外的临时目录（别丢进猫谱目录）。
+1. 从下载页（`https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html`）取 Windows 稳定版安装包地址，下载到工作目录以外的临时目录（别丢进猫谱目录）。
 2. 用 `start <安装包路径>` 打开安装向导，让用户点「下一步」到底，中途不用改任何选项。
 3. 装完先别打开，也先别登录——用到的时候再扫码登录。
 

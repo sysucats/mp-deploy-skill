@@ -20,11 +20,11 @@
 
 **AI 做**：
 
-1. 打开 <https://github.com/sysucats/zhongdamaopu/releases>，**从上往下看第一条**，记下 tag。别用 `releases/latest`，它跳过预览版，而这个仓库的最新版常常就是预览版。
+1. 打开 `https://github.com/sysucats/zhongdamaopu/releases`，**从上往下看第一条**，记下 tag。别用 `releases/latest`，它跳过预览版，而这个仓库的最新版常常就是预览版。
 2. 下载该版本的 Source code(zip)，解压到临时目录，不要直接解压到工作目录。
 3. 读 Release 说明，看有没有「新增环境变量」「新增索引」「需要重新部署」这类提示，逐条记下来待会儿照做。
 
-下载慢就加 `https://ghfast.top/` 前缀；GitHub 完全打不开就走 Gitee 的发行版（<https://gitee.com/sysucats/zhongdamaopu/releases>，同步到同一个 tag），源码包地址是 `https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip`。
+下载慢就加 `https://ghfast.top/` 前缀；GitHub 完全打不开就走 Gitee 的发行版（`https://gitee.com/sysucats/zhongdamaopu/releases`，同步到同一个 tag），源码包地址是 `https://gitee.com/sysucats/zhongdamaopu/repository/archive/<tag>.zip`。
 
 如果这次要跨大版本（v1 → v2，`functionsEMAS/` 换成 `functionsCloud/`），别按「补丁更新」走，那等于换架构，回到 `flows/first-deploy.md` 重装一遍更稳。
 

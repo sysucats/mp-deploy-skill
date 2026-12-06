@@ -10,13 +10,13 @@
 
 ### 用户做
 
-1. 打开 [cloud.tencent.com](https://cloud.tencent.com/) 注册并完成实名认证（个人认证即可）。
-2. 打开 [对象存储控制台](https://console.cloud.tencent.com/cos)，按引导开通，然后**新建存储桶**：
+1. 打开 `https://cloud.tencent.com/` 注册并完成实名认证（个人认证即可）。
+2. 打开对象存储控制台（`https://console.cloud.tencent.com/cos`），按引导开通，然后**新建存储桶**：
    - 名称填 **`maopu`**，控制台会自动补上你的 APPID，最终形如 `maopu-1251740905`
    - 地域选离你近的，如广州
    - 访问权限选 **私有读写**
 3. 建好后进桶详情，记下**地域域名**，形如 `cos.ap-guangzhou.myqcloud.com`。
-4. 打开 [API 密钥管理](https://console.cloud.tencent.com/cam/capi)，点「新建密钥」，拿到 **SecretId** 和 **SecretKey**。
+4. 打开 API 密钥管理（`https://console.cloud.tencent.com/cam/capi`），点「新建密钥」，拿到 **SecretId** 和 **SecretKey**。
 5. 把桶名、地域域名、SecretId、SecretKey 一起发给 AI。
 
 ### AI 做

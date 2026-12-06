@@ -39,7 +39,7 @@ node <skill目录>/scripts/mp-ci.mjs upload --root .
 
 **用户做**：
 
-1. 登录 [mp.weixin.qq.com](https://mp.weixin.qq.com/)，进「**管理 → 版本管理**」，在「开发版本」找到刚上传的版本，点「提交审核」。
+1. 登录 `https://mp.weixin.qq.com/`，进「**管理 → 版本管理**」，在「开发版本」找到刚上传的版本，点「提交审核」。
 2. 按引导填功能页面、测试账号（如果需要）。
 
 ![版本管理页，开发版本右侧的「提交审核」](../assets/images/version-manage.png)

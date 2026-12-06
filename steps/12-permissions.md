@@ -14,7 +14,7 @@
 
 用户做：
 
-1. 登录 [mp.weixin.qq.com](https://mp.weixin.qq.com/)，点左下角头像进「账号设置」（旧版叫「设置」）。
+1. 登录 `https://mp.weixin.qq.com/`，点左下角头像进「账号设置」（旧版叫「设置」）。
 
 ![左下角头像菜单里的账号设置](../assets/images/account-setting.png)
 
@@ -57,6 +57,8 @@
 ### AI 做
 
 提交完提醒用户：审核期间可以先做第 13–15 步，不影响。全部通过后再发布。
+
+如果第 15 步出预览码后，拍照、相册、定位报 `api scope is not declared in the privacy agreement`（errno 112），说明隐私指引还在审。这时不要让用户在预览上反复试，也别改代码绕过隐私接口：让用户用微信开发者工具打开项目，先走 `flows/customize.md` 的个性化调整，等审核通过再回来验主要功能。
 
 ## 完成标准
 

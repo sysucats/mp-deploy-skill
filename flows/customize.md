@@ -4,9 +4,11 @@
 
 **前置**：小程序已经能跑起来（首次部署完成，或手上已有可用的代码版本）。
 
+隐私指引还在审核也能做这一套：改的都是包里的文件和数据库，不依赖隐私接口。这期间编译预览、调拍照和定位会报 `api scope is not declared in the privacy agreement`（errno 112），属于等审核的正常状态，不用等也不要去改代码绕，继续改你的；过审后再真机验主要功能（见 `steps/15-run.md`）。
+
 ## 先说清楚三件事
 
-1. 改的是小程序包里的文件，**必须重新上传 + 提交审核 + 发布**才会在线上生效。只有 COS 里的图片是例外，同名覆盖即时生效。
+1. 改的是小程序包里的文件，**必须重新上传 + 提交审核 + 发布**才会在线上生效。两个例外：COS 里的图片同名覆盖即时生效；后端云函数里的水印名字（第 7 节）改完只要重新部署 `timeTrigger`，不用发版。
 2. 改之前先备份：把 `miniprogram/config.js`、`miniprogram/app.wxss`、`miniprogram/app.json` 各复制一份，或确认用户有 git 版本控制。
 
 ## 1. 换名字和文字
@@ -86,18 +88,38 @@ miniprogram/pages/packageA/pages/images/  分包页面图标
 
 并非每级都要配，例如 S 级可以先空着。设计稿可以参考中大猫谱的徽章共享文档。
 
-## 7. 收尾
+## 7. 照片水印上的名字
 
-改完这六项，提醒用户两件事：
+照片右下角那行水印是「小程序名@上传者昵称」。名字有两个来源，改校名时两边都要看，漏一处就会出现「有的照片是学校名，有的还是笃行猫谱」。
+
+| 谁在处理照片 | 名字从哪来 | 怎么改 |
+|---|---|---|
+| 小程序「照片处理」手动处理（`miniprogram/pages/manage/imProcess/imProcess.js`） | `miniprogram/config.js` 的 `text.app_name` | 改配置文件，随发版生效 |
+| 后端定时任务（`functionsCloud/timeTrigger/photoProcess.js`） | 优先读数据库 `setting/pages` 的 `app_name`，没有就兜底写死 `'笃行猫谱'` | 改代码里的兜底，再重新部署 `timeTrigger` |
+
+后端这处最容易漏：初始数据库的 `setting/pages` 里根本没有 `app_name` 字段，小程序「页面配置」也没有这一项，所以**不动代码兜底，自动处理的照片水印永远是「笃行猫谱」四个字**。
+
+**AI 做**：
+
+1. 在 `functionsCloud/timeTrigger/photoProcess.js` 搜 `笃行猫谱`，`loadAppName()` 里有**两处**（正常返回与 catch 兜底），都换成新的校名。
+2. 改完必须重新部署 `timeTrigger`，否则远端跑的还是旧代码，见 `steps/09-deploy.md`（或 `npm run deploy`）。
+3. 顺手核对 `miniprogram/config.js` 的 `text.app_name`，两边一致才不会出现手动处理、自动处理两种水印。
+
+已经有照片的水印不会跟着变，只影响之后处理的照片。用户坚持要换历史照片的话，得把库里那些记录的 `photo_compressed` 清空让定时任务重跑一遍——动数据库之前先备份。
+
+## 8. 收尾
+
+改完这七项，提醒用户两件事：
 
 - 前端改动要重新上传审核才生效，流程见 `flows/publish.md`。
 - 想收到微信通知，还得配订阅消息模板，见 `flows/message-templates.md`。
 
 ## 完成标准
 
-- [ ] 小程序名、主要文案已更换，编译无报错
+- [ ] 小程序名、主要文案已更换，开发者工具里能正常编译（隐私待审期的 errno 112 不算）
 - [ ] 主题色三处已统一，导航栏与按钮颜色一致
 - [ ] 图标已替换，文件名未变
 - [ ] 校区与区域已添加，过滤器能看到
 - [ ] 至少一只猫的档案与照片走通审核流程
+- [ ] 水印名字已换成本校：`config.js` 的 `text.app_name` 与 `photoProcess.js` 两处兜底一致，`timeTrigger` 已重新部署
 - [ ] 改动已记录，用户知道需要重新发版
