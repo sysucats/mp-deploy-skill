@@ -100,6 +100,25 @@ python scripts/pack.py
 
 **图片不进包**：开放平台禁止上传二进制文件（`.png` 会被跳过），所以 `assets/images/` 不打包；包内所有图片引用在打包时改写成 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`，由智能体用系统默认浏览器打开给用户看。仓库里仍用相对路径，本地预览和 GitHub/Gitee 页面照常显示。**换图必须同步推送到远端仓库，否则包里的链接会 404。**
 
+## 远端仓库与发布
+
+两个远端，一个源一个镜像：
+
+| 远端 | 地址 | 角色 |
+|---|---|---|
+| `origin` | `git@github.com:sysucats/mp-deploy-skill.git` | 源仓库，一切改动以这里为准 |
+| `gitee` | `git@gitee.com:sysucats/mp-deploy-skill.git` | 纯镜像，只为国内访问和 `assets/images/` 的 raw 地址 |
+
+Gitee 侧不维护独立历史，两边 commit 号保持一致；Gitee 被人改过或历史分叉，直接强推覆盖，不要在上面做合并。
+
+```bash
+git remote add gitee git@gitee.com:sysucats/mp-deploy-skill.git   # 只需配一次
+git push origin main
+git push gitee main --force
+```
+
+`assets/images/` 里的新图**必须两边都推到**：包里用的是 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`，只推 GitHub 的话这张图在包里就是 404。
+
 ## 与主仓库的关系
 
 本仓库只放部署知识与示意图，**不含猫谱代码**。部署时智能体会从 [Releases](https://github.com/sysucats/zhongdamaopu/releases) 下载最新发布版，所以这里不必跟着代码版本更新；只有流程本身变了才需要改。
