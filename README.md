@@ -70,7 +70,7 @@ mp-deploy-skill/
 │   ├── values.md         # 13 项值：从哪拿、什么格式、落到哪
 │   ├── project-facts.md  # 仓库、目录、命令、函数、触发器、索引、订阅消息字段
 │   └── troubleshooting.md# 按阶段定位的排查手册
-├── assets/images/        # 22 张示意图，文中按相对路径引用（不入包，见下）
+├── assets/images/        # 24 张示意图，文中按相对路径引用（不入包，见下）
 ├── scripts/
 │   ├── upload-cos.mjs    # 把系统图片传到 COS
 │   ├── mp-ci.mjs         # 出预览码、上传开发版（miniprogram-ci）

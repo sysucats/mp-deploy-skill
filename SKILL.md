@@ -5,7 +5,7 @@ display_name_en: Maopu Deploy
 description: 猫谱（中大猫谱/笃行猫谱）小程序的部署与运维助手。触发后先让用户选要做的事，再进入对应流程：从零部署（微信小程序注册、支付宝云环境、腾讯云 COS、正式版代码下载、配置改写、npm 构建、云函数与初始数据部署、环境变量、域名白名单、接口权限、定时触发器、索引、真机验证、发布）；改造成本校猫谱（文字、主题色、图标、校区、徽章）；用 miniprogram-ci 出预览码、上传开发版；上传审核发布；配置订阅消息模板；版本更新与后端重新部署；用腾讯云 COS 存文件（建桶、传系统图片、配 OSS 环境变量、换桶、照片 403 排查、买资源包）；部署故障排查。当用户说「开始部署猫谱」「部署猫谱小程序」「帮我搭一个猫谱」「装个猫谱」「改造猫谱」「猫谱发布上线」「出个预览码」「上传小程序代码」「配置消息模板」「更新猫谱代码」「照片传不上去」「换成 COS 存储」时使用。
 description_zh: 把中大猫谱小程序从零部署到用户自己的账号下，或对已部署实例做维护：注册小程序、开通支付宝云与腾讯云 COS、下载正式版代码、改配置、构建 npm、部署云函数与初始数据、配环境变量与域名白名单、出预览码、提审发布、配订阅消息、版本更新与故障排查。面向非开发者，命令与文件改动全部由智能体执行。
 description_en: Deploy and maintain the Zhongda Maopu WeChat mini program on a user's own accounts, covering mini program registration, Alipay Cloud and Tencent COS setup, config rewrites, npm build, cloud function deployment, preview and upload via miniprogram-ci, release, subscription templates, upgrades and troubleshooting. Commands and file edits are handled by the agent, so non-developers only click through web consoles.
-version: 1.4.0
+version: 1.5.0
 author: Zing22
 license: MPL-2.0
 examples_zh:
@@ -76,7 +76,17 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, WebFetch
 
 ## 图片怎么用
 
-文中示意图一律是完整 URL，前缀固定 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/`。**包里不含图片文件**，不要去 Read 或 ViewImage 什么本地路径，会扑空。需要用户看图时，用 `node <skill目录>/scripts/open-url.mjs <图片地址>` 在他浏览器里打开（和后台地址同一套做法，见硬规则 13），图只是辅助，不必等他看完再继续。脚本打不开就把地址写成行内代码发给他。地址失效就说清缺了哪张、按文字继续，不要说图里有什么内容——你没看过图，别编。
+**讲到哪一步就把那一步的图直接开给用户看，不等他要。** 图是操作指引的一部分，默认动作是「说完这一步的话，顺手把图打开」，再让他对着图点；不要先问「要不要看图」，也不要攒到最后一起发。一张图一件事，图开出来后接着往下讲，不必等他确认看完。
+
+包里不含图片文件（开放平台不收二进制，打包时 `assets/images/` 被剔除），文中图片地址在打包时统一改写成 `https://gitee.com/sysucats/mp-deploy-skill/raw/main/assets/images/<文件名>`。所以要给用户看图，用这个地址：
+
+```bash
+node <skill目录>/scripts/open-url.mjs <图片地址>
+```
+
+（后台页面同一套做法，见硬规则 13。）地址打不开就说明这张图还没推到远端仓库或地址失效：说清缺了哪张、按文字继续，**不要描述图里有什么内容——你没看过图，别编。**
+
+仓库里的 md 用相对路径引图（`assets/images/` 下的文件名），那只在本仓库和网页预览时生效；在包里永远走上面的公网地址，不要去 Read 本地路径找图，会扑空。
 
 ## 参考文件
 
